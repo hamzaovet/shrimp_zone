@@ -1,9 +1,11 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const showAll = req.nextUrl.searchParams.get("all") === "1";
     const items = await prisma.menuItem.findMany({
+      where: showAll ? {} : { isAvailable: true },
       include: {
         recipes: {
           include: {
@@ -37,7 +39,7 @@ export async function POST(req: Request) {
         code,
         nameAr: nameAr.trim(),
         nameEn: nameEn?.trim() || null,
-        category: category || "BUCKETS",
+        category: category || "MEALS",
         price: parseFloat(price),
         costPrice: costPrice ? parseFloat(costPrice) : 0,
         description: description || null,

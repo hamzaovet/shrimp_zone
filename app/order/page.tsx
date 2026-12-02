@@ -15,6 +15,7 @@ import {
   Star,
 } from "lucide-react";
 import OrcaSignature from "@/components/OrcaSignature";
+import { MENU_CATEGORIES } from "@/lib/categories";
 
 function DineInOrderInner() {
   const searchParams = useSearchParams();
@@ -236,25 +237,16 @@ function DineInOrderInner() {
         {/* Menu Side */}
         <div className="lg:col-span-8 space-y-4">
           <div className="flex flex-wrap gap-1.5">
-            {[
-              { k: "ALL", l: "الكل" },
-              { k: "BUCKETS", l: "جرادل السي فود" },
-              { k: "TRAYS", l: "الصواني" },
-              { k: "TAGINES", l: "الطواجن" },
-              { k: "SANDWICHES", l: "الساندوتشات" },
-              { k: "PASTA_RICE", l: "باستا وأرز" },
-              { k: "SOUPS_SALADS", l: "ملوخية وشوربة" },
-              { k: "DRINKS", l: "مشروبات" },
-            ].map((t) => (
+            {MENU_CATEGORIES.map((t) => (
               <button
-                key={t.k}
+                key={t.key}
                 type="button"
-                onClick={() => setCatFilter(t.k)}
+                onClick={() => setCatFilter(t.key)}
                 className={`px-3 py-2 rounded-xl text-xs font-black border cursor-pointer ${
-                  catFilter === t.k ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200"
+                  catFilter === t.key ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200"
                 }`}
               >
-                {t.l}
+                {t.label}
               </button>
             ))}
           </div>

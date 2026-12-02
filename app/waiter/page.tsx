@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Tablet, CheckCircle2, Plus, Minus, Receipt, RefreshCw, LogOut, Bell, Shield, ArrowRight } from "lucide-react";
 import OrcaSignature from "@/components/OrcaSignature";
 import PwaInstallButton from "@/components/PwaInstallButton";
+import { MENU_CATEGORIES } from "@/lib/categories";
 
 export default function WaiterTabletPage() {
   const [staff, setStaff] = useState<any>(null);
@@ -17,6 +18,7 @@ export default function WaiterTabletPage() {
   const [branchId, setBranchId] = useState("");
   const [tables, setTables] = useState<any[]>([]);
   const [menuItems, setMenuItems] = useState<any[]>([]);
+  const [catFilter, setCatFilter] = useState("ALL");
   const [readyOrders, setReadyOrders] = useState<any[]>([]);
   const [selectedTable, setSelectedTable] = useState<any>(null);
   const [activeOrder, setActiveOrder] = useState<any>(null);
@@ -220,8 +222,25 @@ export default function WaiterTabletPage() {
               <div className="space-y-4">
                 {msg && <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">{msg}</div>}
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                  <div className="md:col-span-7 grid grid-cols-2 gap-2.5 max-h-[520px] overflow-y-auto">
-                    {menuItems.map((item) => (
+                  <div className="md:col-span-7 space-y-2.5">
+                    <div className="flex flex-wrap gap-1">
+                      {MENU_CATEGORIES.map((c) => (
+                        <button
+                          key={c.key}
+                          type="button"
+                          onClick={() => setCatFilter(c.key)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-black cursor-pointer ${
+                            catFilter === c.key ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-600"
+                          }`}
+                        >
+                          {c.shortLabel}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5 max-h-[520px] overflow-y-auto">
+                    {menuItems
+                      .filter((m) => (catFilter === "ALL" ? true : m.category === catFilter))
+                      .map((item) => (
                       <button
                         key={item.id}
                         type="button"
@@ -237,6 +256,7 @@ export default function WaiterTabletPage() {
                         <div className="text-xs font-black text-orange-600">{item.price} ج.م</div>
                       </button>
                     ))}
+                    </div>
                   </div>
 
                   <div className="md:col-span-5 bg-white border-2 border-orange-200 rounded-3xl p-4 space-y-3 h-fit">

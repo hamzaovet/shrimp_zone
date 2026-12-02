@@ -22,6 +22,7 @@ import PwaInstallButton from "@/components/PwaInstallButton";
 import OrcaSignature from "@/components/OrcaSignature";
 import InventoryRecipesPanel from "@/components/admin/InventoryRecipesPanel";
 import HrPayrollFinancePanel from "@/components/admin/HrPayrollFinancePanel";
+import { CATEGORY_LABEL_MAP } from "@/lib/categories";
 
 type AdminTab = "DASHBOARD" | "INVENTORY" | "HR" | "FINANCE" | "MENU_BRANCHES" | "STAFF";
 
@@ -272,7 +273,7 @@ export default function ShrimpAdminPage() {
                     <div key={m.id} className="flex justify-between items-center p-3 rounded-2xl bg-slate-50 border border-slate-200">
                       <div>
                         <span className="font-black text-slate-900">{m.nameAr}</span>
-                        <span className="text-slate-500 mr-2">({m.category})</span>
+                        <span className="text-slate-500 mr-2">({CATEGORY_LABEL_MAP[m.category] || m.category})</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="font-black text-orange-700">{m.price} ج.م</span>

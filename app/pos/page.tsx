@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import OrcaSignature from "@/components/OrcaSignature";
 import PwaInstallButton from "@/components/PwaInstallButton";
+import { MENU_CATEGORIES } from "@/lib/categories";
 
 export default function BranchPosCashierPage() {
   const [staff, setStaff] = useState<any>(null);
@@ -28,6 +29,7 @@ export default function BranchPosCashierPage() {
   const [branches, setBranches] = useState<any[]>([]);
   const [branchId, setBranchId] = useState("");
   const [menuItems, setMenuItems] = useState<any[]>([]);
+  const [catFilter, setCatFilter] = useState("ALL");
   const [orders, setOrders] = useState<any[]>([]);
   const [openShift, setOpenShift] = useState<any>(null);
 
@@ -254,8 +256,25 @@ export default function BranchPosCashierPage() {
               <input placeholder="الموبايل" value={custPhone} onChange={(e) => setCustPhone(e.target.value)} className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-300" />
             </div>
 
+            <div className="flex flex-wrap gap-1 pt-1">
+              {MENU_CATEGORIES.map((c) => (
+                <button
+                  key={c.key}
+                  type="button"
+                  onClick={() => setCatFilter(c.key)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-black cursor-pointer ${
+                    catFilter === c.key ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  {c.shortLabel}
+                </button>
+              ))}
+            </div>
+
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[380px] overflow-y-auto pt-1">
-              {menuItems.map((m) => (
+              {menuItems
+                .filter((m) => (catFilter === "ALL" ? true : m.category === catFilter))
+                .map((m) => (
                 <button
                   key={m.id}
                   type="button"

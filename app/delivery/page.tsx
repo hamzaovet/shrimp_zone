@@ -15,6 +15,7 @@ import {
   Star,
 } from "lucide-react";
 import OrcaSignature from "@/components/OrcaSignature";
+import { MENU_CATEGORIES } from "@/lib/categories";
 
 function DeliveryInner() {
   const searchParams = useSearchParams();
@@ -23,6 +24,7 @@ function DeliveryInner() {
   const [branches, setBranches] = useState<any[]>([]);
   const [branchId, setBranchId] = useState("");
   const [menuItems, setMenuItems] = useState<any[]>([]);
+  const [catFilter, setCatFilter] = useState("ALL");
   const [cart, setCart] = useState<Array<{ item: any; qty: number }>>([]);
 
   // Customer info
@@ -241,8 +243,25 @@ function DeliveryInner() {
 
         {/* Menu + Delivery Form */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {menuItems.map((item) => (
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex flex-wrap gap-1.5">
+              {MENU_CATEGORIES.map((c) => (
+                <button
+                  key={c.key}
+                  type="button"
+                  onClick={() => setCatFilter(c.key)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-black border cursor-pointer ${
+                    catFilter === c.key ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200"
+                  }`}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {menuItems
+              .filter((m) => (catFilter === "ALL" ? true : m.category === catFilter))
+              .map((item) => (
               <div key={item.id} className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xs flex flex-col justify-between">
                 <div className="h-36 bg-slate-100 relative">
                   <img src={item.imageUrl || "/images/menu/bucket.jpg"} alt={item.nameAr} className="w-full h-full object-cover" />
@@ -268,6 +287,7 @@ function DeliveryInner() {
                 </div>
               </div>
             ))}
+            </div>
           </div>
 
           <form onSubmit={submitDeliveryOrder} className="lg:col-span-5 bg-white border-2 border-slate-200 rounded-3xl p-6 shadow-sm space-y-3.5 h-fit sticky top-20 text-xs">

@@ -20,17 +20,7 @@ import {
 } from "lucide-react";
 import PwaInstallButton from "@/components/PwaInstallButton";
 import OrcaSignature from "@/components/OrcaSignature";
-
-const CATEGORY_LABELS: Record<string, string> = {
-  ALL: "كل الأصناف",
-  BUCKETS: "🪣 جرادل السي فود",
-  TRAYS: "🦞 الصواني العائلية",
-  TAGINES: "🍲 الطواجن",
-  SANDWICHES: "🥖 الساندوتشات",
-  PASTA_RICE: "🍝 باستا وأرز",
-  SOUPS_SALADS: "🥣 ملوخية وشوربة",
-  DRINKS: "🥤 المشروبات",
-};
+import { MENU_CATEGORIES } from "@/lib/categories";
 
 export default function ShrimpZoneLandingPage() {
   const [branches, setBranches] = useState<any[]>([]);
@@ -332,18 +322,18 @@ export default function ShrimpZoneLandingPage() {
             </div>
 
             <div className="flex flex-wrap gap-1.5">
-              {Object.entries(CATEGORY_LABELS).map(([k, lbl]) => (
+              {MENU_CATEGORIES.map((c) => (
                 <button
-                  key={k}
+                  key={c.key}
                   type="button"
-                  onClick={() => setActiveCat(k)}
+                  onClick={() => setActiveCat(c.key)}
                   className={`px-3 py-2 rounded-xl text-xs font-black border cursor-pointer transition ${
-                    activeCat === k
+                    activeCat === c.key
                       ? "bg-slate-900 text-white border-slate-900"
                       : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                   }`}
                 >
-                  {lbl}
+                  {c.label}
                 </button>
               ))}
             </div>
