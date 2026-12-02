@@ -90,19 +90,43 @@ async function main() {
     }
   }
 
-  // 3. Staff Users (Single-word usernames, Maestro immune & hidden, multiple cashiers/waiters/managers)
+  // 3. Staff Users (Single-word usernames, Maestro immune & hidden, full 4-branch team)
   const usersSeed = [
+    // Central Leadership
     { name: "م / حمزة عباس (المايسترو)", username: "maestro", passwordHash: "123456789", pin: "157230", role: "OWNER", branchId: null },
     { name: "المدير العام لشرمب زون", username: "gm", passwordHash: "Sz@9140", pin: "604812", role: "GENERAL_MANAGER", branchId: null },
+
+    // TAGAMO5 (فرع التجمع الخامس)
     { name: "مدير فرع التجمع الخامس", username: "tagamo5", passwordHash: "Sz@3281", pin: "518290", role: "BRANCH_MANAGER", branchId: branchMap["TAGAMO5"] },
-    { name: "مدير فرع شيراتون", username: "sheraton", passwordHash: "Sz@4719", pin: "749201", role: "BRANCH_MANAGER", branchId: branchMap["SHERATON"] },
-    { name: "مدير فرع مدينة نصر", username: "nasr", passwordHash: "Sz@5920", pin: "820415", role: "BRANCH_MANAGER", branchId: branchMap["NASR_CITY"] },
-    { name: "مدير فرع مارينا", username: "marina", passwordHash: "Sz@6482", pin: "931526", role: "BRANCH_MANAGER", branchId: branchMap["MARINA5"] },
     { name: "محاسب فرع التجمع", username: "accountant", passwordHash: "Sz@2840", pin: "319482", role: "ACCOUNTANT", branchId: branchMap["TAGAMO5"] },
     { name: "كاشير 1 - التجمع", username: "cashier1", passwordHash: "Sz@7310", pin: "481920", role: "CASHIER", branchId: branchMap["TAGAMO5"] },
     { name: "كاشير 2 - التجمع", username: "cashier2", passwordHash: "Sz@8641", pin: "592031", role: "CASHIER", branchId: branchMap["TAGAMO5"] },
-    { name: "كابتن صالة (ويتر)", username: "waiter1", passwordHash: "Sz@1950", pin: "192837", role: "WAITER", branchId: branchMap["TAGAMO5"] },
-    { name: "شيف مطبخ التجمع", username: "chef1", passwordHash: "Sz@4029", pin: "654321", role: "KDS", branchId: branchMap["TAGAMO5"] },
+    { name: "كابتن صالة - التجمع", username: "waiter1", passwordHash: "Sz@1950", pin: "192837", role: "WAITER", branchId: branchMap["TAGAMO5"] },
+    { name: "شيف مطبخ - التجمع", username: "chef1", passwordHash: "Sz@4029", pin: "654321", role: "KDS", branchId: branchMap["TAGAMO5"] },
+
+    // SHERATON (فرع شيراتون)
+    { name: "مدير فرع شيراتون", username: "sheraton", passwordHash: "Sz@4719", pin: "749201", role: "BRANCH_MANAGER", branchId: branchMap["SHERATON"] },
+    { name: "محاسب فرع شيراتون", username: "acc_sheraton", passwordHash: "Sz@4720", pin: "749202", role: "ACCOUNTANT", branchId: branchMap["SHERATON"] },
+    { name: "كاشير 1 - شيراتون", username: "cash_sheraton1", passwordHash: "Sz@4721", pin: "749203", role: "CASHIER", branchId: branchMap["SHERATON"] },
+    { name: "كاشير 2 - شيراتون", username: "cash_sheraton2", passwordHash: "Sz@4722", pin: "749204", role: "CASHIER", branchId: branchMap["SHERATON"] },
+    { name: "كابتن صالة - شيراتون", username: "waiter_sheraton", passwordHash: "Sz@4723", pin: "749205", role: "WAITER", branchId: branchMap["SHERATON"] },
+    { name: "شيف مطبخ - شيراتون", username: "chef_sheraton", passwordHash: "Sz@4724", pin: "749206", role: "KDS", branchId: branchMap["SHERATON"] },
+
+    // NASR_CITY (فرع مدينة نصر)
+    { name: "مدير فرع مدينة نصر", username: "nasr", passwordHash: "Sz@5920", pin: "820415", role: "BRANCH_MANAGER", branchId: branchMap["NASR_CITY"] },
+    { name: "محاسب فرع مدينة نصر", username: "acc_nasr", passwordHash: "Sz@5921", pin: "820416", role: "ACCOUNTANT", branchId: branchMap["NASR_CITY"] },
+    { name: "كاشير 1 - مدينة نصر", username: "cash_nasr1", passwordHash: "Sz@5922", pin: "820417", role: "CASHIER", branchId: branchMap["NASR_CITY"] },
+    { name: "كاشير 2 - مدينة نصر", username: "cash_nasr2", passwordHash: "Sz@5923", pin: "820418", role: "CASHIER", branchId: branchMap["NASR_CITY"] },
+    { name: "كابتن صالة - مدينة نصر", username: "waiter_nasr", passwordHash: "Sz@5924", pin: "820419", role: "WAITER", branchId: branchMap["NASR_CITY"] },
+    { name: "شيف مطبخ - مدينة نصر", username: "chef_nasr", passwordHash: "Sz@5925", pin: "820420", role: "KDS", branchId: branchMap["NASR_CITY"] },
+
+    // MARINA5 (فرع مارينا العلمين)
+    { name: "مدير فرع مارينا", username: "marina", passwordHash: "Sz@6482", pin: "931526", role: "BRANCH_MANAGER", branchId: branchMap["MARINA5"] },
+    { name: "محاسب فرع مارينا", username: "acc_marina", passwordHash: "Sz@6483", pin: "931527", role: "ACCOUNTANT", branchId: branchMap["MARINA5"] },
+    { name: "كاشير 1 - مارينا", username: "cash_marina1", passwordHash: "Sz@6484", pin: "931528", role: "CASHIER", branchId: branchMap["MARINA5"] },
+    { name: "كاشير 2 - مارينا", username: "cash_marina2", passwordHash: "Sz@6485", pin: "931529", role: "CASHIER", branchId: branchMap["MARINA5"] },
+    { name: "كابتن صالة - مارينا", username: "waiter_marina", passwordHash: "Sz@6486", pin: "931530", role: "WAITER", branchId: branchMap["MARINA5"] },
+    { name: "شيف مطبخ - مارينا", username: "chef_marina", passwordHash: "Sz@6487", pin: "931531", role: "KDS", branchId: branchMap["MARINA5"] },
   ];
 
   for (const u of usersSeed) {
@@ -112,6 +136,9 @@ async function main() {
       create: { ...u, isActive: true },
     });
   }
+
+  const staffOnly = process.argv.includes("--staff-only");
+  if (!staffOnly) {
 
   // 4. Raw Materials & Independent Branch Stocks
   const rawSeed = [
@@ -1326,6 +1353,7 @@ async function main() {
       });
     }
   }
+  } // end if (!staffOnly)
 
   // 6. Sample Employees across branches
   const empSeed = [
@@ -1333,6 +1361,10 @@ async function main() {
     { empCode: "EMP-102", branchId: branchMap["TAGAMO5"], name: "عمر صلاح", phone: "01022334455", jobTitle: "كابتن صالة (ويتر)", baseSalary: 6000, shiftType: "مسائي" },
     { empCode: "EMP-103", branchId: branchMap["SHERATON"], name: "شيف مصطفى البحيري", phone: "01133445566", jobTitle: "شيف مقليات وطواجن", baseSalary: 9500, shiftType: "صباحي" },
     { empCode: "EMP-104", branchId: branchMap["NASR_CITY"], name: "يوسف طارق", phone: "01244556677", jobTitle: "كاشير أول", baseSalary: 6500, shiftType: "مسائي" },
+    { empCode: "EMP-105", branchId: branchMap["SHERATON"], name: "زياد إسلام", phone: "01055667788", jobTitle: "كاشير أول", baseSalary: 6500, shiftType: "مسائي" },
+    { empCode: "EMP-106", branchId: branchMap["NASR_CITY"], name: "شيف طارق السكندري", phone: "01166778899", jobTitle: "شيف طواجن", baseSalary: 9800, shiftType: "صباحي" },
+    { empCode: "EMP-107", branchId: branchMap["MARINA5"], name: "كابتن محمد الساحلي", phone: "01277889900", jobTitle: "كابتن صالة", baseSalary: 7200, shiftType: "مسائي" },
+    { empCode: "EMP-108", branchId: branchMap["MARINA5"], name: "شيف إبراهيم الشامي", phone: "01588990011", jobTitle: "شيف سي فود", baseSalary: 10500, shiftType: "مسائي" },
   ];
 
   for (const e of empSeed) {
