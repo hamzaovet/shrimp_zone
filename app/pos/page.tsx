@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Monitor,
@@ -23,10 +23,13 @@ import {
   Flame,
   ChevronDown,
   ChevronUp,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import OrcaSignature from "@/components/OrcaSignature";
 import PwaInstallButton from "@/components/PwaInstallButton";
 import { MENU_CATEGORIES } from "@/lib/categories";
+import { unlockNotificationAudio, playNewOrderChime, playBillRequestChime } from "@/lib/sound";
 
 export default function BranchPosCashierPage() {
   const [staff, setStaff] = useState<any>(null);
@@ -54,6 +57,17 @@ export default function BranchPosCashierPage() {
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
   const [queueFilter, setQueueFilter] = useState<"ALL" | "NEW_PENDING" | "PREPARING" | "READY_OUT">("ALL");
   const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const soundEnabledRef = useRef(true);
+  const seenOrderIdsRef = useRef<Set<string>>(new Set());
+  const seenBillIdsRef = useRef<Set<string>>(new Set());
+  const initialOrdersSyncedRef = useRef(false);
+
+  useEffect(() => {
+    const unlock = () => unlockNotificationAudio();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    return () => window.removeEventListener("pointerdown", unlock);
+  }, []);
 
   useEffect(() => {
     try {
@@ -80,7 +94,35 @@ export default function BranchPosCashierPage() {
       fetch(`/api/finance?branchId=${bId}`),
     ]);
     const [oData, fData] = await Promise.all([oRes.json(), fRes.json()]);
-    if (oData.success) setOrders(oData.orders || []);
+    if (oData.success) {
+      const list = oData.orders || [];
+      const activeList = list.filter((o: any) => o.status !== "COMPLETED" && o.status !== "CANCELLED");
+
+      if (!initialOrdersSyncedRef.current) {
+        activeList.forEach((o: any) => {
+          seenOrderIdsRef.current.add(o.id);
+          if (o.billRequested) seenBillIdsRef.current.add(o.id);
+        });
+        initialOrdersSyncedRef.current = true;
+      } else {
+        const newlyArrived = activeList.filter((o: any) => !seenOrderIdsRef.current.has(o.id));
+        const newBills = activeList.filter((o: any) => o.billRequested && !seenBillIdsRef.current.has(o.id));
+        activeList.forEach((o: any) => {
+          seenOrderIdsRef.current.add(o.id);
+          if (o.billRequested) seenBillIdsRef.current.add(o.id);
+        });
+
+        if (newlyArrived.length > 0) {
+          if (soundEnabledRef.current) playNewOrderChime();
+          setActionMsg(`🔔 وصل طلب جديد للفرع: ${newlyArrived.map((x: any) => x.orderNumber).join("، ")}`);
+        } else if (newBills.length > 0) {
+          if (soundEnabledRef.current) playBillRequestChime();
+          setActionMsg(`🧾 طلب شيك جديد: ${newBills.map((x: any) => `طاولة #${x.tableNumber || x.orderNumber}`).join("، ")}`);
+        }
+      }
+
+      setOrders(list);
+    }
     if (fData.success) {
       const myOpen = (fData.shifts || []).find((sh: any) => sh.status === "OPEN" && sh.cashierUser === staff?.username);
       setOpenShift(myOpen || null);
@@ -288,6 +330,24 @@ export default function BranchPosCashierPage() {
               {branches.map((b) => <option key={b.id} value={b.id}>{b.nameAr}</option>)}
             </select>
           )}
+          <button
+            type="button"
+            onClick={() => {
+              const next = !soundEnabled;
+              setSoundEnabled(next);
+              soundEnabledRef.current = next;
+              if (next) {
+                unlockNotificationAudio();
+                playNewOrderChime();
+              }
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-black inline-flex items-center gap-1 cursor-pointer border ${
+              soundEnabled ? "bg-emerald-50 text-emerald-800 border-emerald-200" : "bg-slate-100 text-slate-500 border-slate-300"
+            }`}
+          >
+            {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            <span>{soundEnabled ? "الجرس شغال 🔔" : "صامت"}</span>
+          </button>
           <Link href="/kds" className="px-3 py-1.5 rounded-xl bg-orange-50 text-orange-700 border border-orange-200 text-xs font-black inline-flex items-center gap-1">
             <ChefHat size={14} /> شاشة المطبخ KDS
           </Link>

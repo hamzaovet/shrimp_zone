@@ -1,19 +1,43 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChefHat, CheckCircle2, Flame, RefreshCw, ArrowRight } from "lucide-react";
+import { ChefHat, CheckCircle2, Flame, RefreshCw, ArrowRight, Volume2, VolumeX } from "lucide-react";
 import OrcaSignature from "@/components/OrcaSignature";
+import { unlockNotificationAudio, playKitchenBell } from "@/lib/sound";
 
 export default function KdsKitchenPage() {
   const [branches, setBranches] = useState<any[]>([]);
   const [branchId, setBranchId] = useState("ALL");
   const [tickets, setTickets] = useState<any[]>([]);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const soundEnabledRef = useRef(true);
+  const seenTicketIdsRef = useRef<Set<string>>(new Set());
+  const initialSyncedRef = useRef(false);
+
+  useEffect(() => {
+    const unlock = () => unlockNotificationAudio();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    return () => window.removeEventListener("pointerdown", unlock);
+  }, []);
 
   const loadKds = async (bId: string) => {
     const res = await fetch(`/api/kds?branchId=${bId}`);
     const d = await res.json();
-    if (d.success) setTickets(d.tickets || []);
+    if (d.success) {
+      const list = d.tickets || [];
+      if (!initialSyncedRef.current) {
+        list.forEach((t: any) => seenTicketIdsRef.current.add(t.id));
+        initialSyncedRef.current = true;
+      } else {
+        const fresh = list.filter((t: any) => !seenTicketIdsRef.current.has(t.id));
+        list.forEach((t: any) => seenTicketIdsRef.current.add(t.id));
+        if (fresh.length > 0 && soundEnabledRef.current) {
+          playKitchenBell();
+        }
+      }
+      setTickets(list);
+    }
   };
 
   useEffect(() => {
@@ -65,6 +89,24 @@ export default function KdsKitchenPage() {
               <option value="ALL">جميع الفروع</option>
               {branches.map((b) => <option key={b.id} value={b.id}>{b.nameAr}</option>)}
             </select>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !soundEnabled;
+                setSoundEnabled(next);
+                soundEnabledRef.current = next;
+                if (next) {
+                  unlockNotificationAudio();
+                  playKitchenBell();
+                }
+              }}
+              className={`px-3 py-2 rounded-xl text-xs font-black inline-flex items-center gap-1 cursor-pointer border ${
+                soundEnabled ? "bg-emerald-50 text-emerald-800 border-emerald-200" : "bg-slate-100 text-slate-500 border-slate-300"
+              }`}
+            >
+              {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+              <span>{soundEnabled ? "جرس المطبخ 🔔" : "صامت"}</span>
+            </button>
             <button type="button" onClick={() => loadKds(branchId)} className="p-2.5 rounded-xl bg-slate-100 cursor-pointer"><RefreshCw size={15} /></button>
             <Link href="/" className="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-black inline-flex items-center gap-1">
               <ArrowRight size={14} /> الرئيسية

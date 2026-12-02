@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Tablet, CheckCircle2, Plus, Minus, Receipt, RefreshCw, LogOut, Bell, Shield, ArrowRight } from "lucide-react";
+import { Tablet, CheckCircle2, Plus, Minus, Receipt, RefreshCw, LogOut, Bell, Shield, ArrowRight, Volume2, VolumeX } from "lucide-react";
 import OrcaSignature from "@/components/OrcaSignature";
 import PwaInstallButton from "@/components/PwaInstallButton";
 import { MENU_CATEGORIES } from "@/lib/categories";
+import { unlockNotificationAudio, playReadyChime, playBillRequestChime } from "@/lib/sound";
 
 export default function WaiterTabletPage() {
   const [staff, setStaff] = useState<any>(null);
@@ -24,6 +25,17 @@ export default function WaiterTabletPage() {
   const [activeOrder, setActiveOrder] = useState<any>(null);
   const [cart, setCart] = useState<Array<{ item: any; qty: number }>>([]);
   const [msg, setMsg] = useState("");
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const soundEnabledRef = useRef(true);
+  const seenReadyIdsRef = useRef<Set<string>>(new Set());
+  const seenBillTblIdsRef = useRef<Set<string>>(new Set());
+  const initialSyncedRef = useRef(false);
+
+  useEffect(() => {
+    const unlock = () => unlockNotificationAudio();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    return () => window.removeEventListener("pointerdown", unlock);
+  }, []);
 
   useEffect(() => {
     try {
@@ -50,8 +62,25 @@ export default function WaiterTabletPage() {
       fetch(`/api/orders?branchId=${bId}&status=READY_TO_SERVE`),
     ]);
     const [tData, oData] = await Promise.all([tRes.json(), oRes.json()]);
-    if (tData.success) setTables(tData.tables || []);
-    if (oData.success) setReadyOrders(oData.orders || []);
+    const nextTables = tData.success ? tData.tables || [] : [];
+    const nextReady = oData.success ? oData.orders || [] : [];
+
+    if (!initialSyncedRef.current) {
+      nextReady.forEach((o: any) => seenReadyIdsRef.current.add(o.id));
+      nextTables.filter((t: any) => t.status === "BILL_REQUESTED").forEach((t: any) => seenBillTblIdsRef.current.add(t.id));
+      initialSyncedRef.current = true;
+    } else {
+      const newReady = nextReady.filter((o: any) => !seenReadyIdsRef.current.has(o.id));
+      const newBills = nextTables.filter((t: any) => t.status === "BILL_REQUESTED" && !seenBillTblIdsRef.current.has(t.id));
+      nextReady.forEach((o: any) => seenReadyIdsRef.current.add(o.id));
+      nextTables.filter((t: any) => t.status === "BILL_REQUESTED").forEach((t: any) => seenBillTblIdsRef.current.add(t.id));
+
+      if (newReady.length > 0 && soundEnabledRef.current) playReadyChime();
+      else if (newBills.length > 0 && soundEnabledRef.current) playBillRequestChime();
+    }
+
+    if (tData.success) setTables(nextTables);
+    if (oData.success) setReadyOrders(nextReady);
   };
 
   useEffect(() => {
@@ -164,6 +193,24 @@ export default function WaiterTabletPage() {
               {branches.map((b) => <option key={b.id} value={b.id}>{b.nameAr}</option>)}
             </select>
           )}
+          <button
+            type="button"
+            onClick={() => {
+              const next = !soundEnabled;
+              setSoundEnabled(next);
+              soundEnabledRef.current = next;
+              if (next) {
+                unlockNotificationAudio();
+                playReadyChime();
+              }
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-black inline-flex items-center gap-1 cursor-pointer border ${
+              soundEnabled ? "bg-emerald-50 text-emerald-800 border-emerald-200" : "bg-slate-100 text-slate-500 border-slate-300"
+            }`}
+          >
+            {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            <span>{soundEnabled ? "الجرس 🔔" : "صامت"}</span>
+          </button>
           <button type="button" onClick={() => refreshData(branchId)} className="p-2 rounded-xl bg-slate-100 cursor-pointer"><RefreshCw size={14} /></button>
           <Link href="/" className="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold">الرئيسية</Link>
           <button type="button" onClick={() => { localStorage.removeItem("sz_staff"); setStaff(null); }} className="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-black flex items-center gap-1 cursor-pointer"><LogOut size={13} /> خروج</button>
