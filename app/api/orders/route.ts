@@ -70,6 +70,7 @@ export async function GET(req: Request) {
       include: {
         branch: { select: { id: true, nameAr: true, code: true, phone: true } },
         items: true,
+        kdsTickets: { orderBy: { createdAt: "desc" }, take: 3 },
       },
       orderBy: { createdAt: "desc" },
       take: 100,
@@ -333,8 +334,73 @@ export async function PATCH(req: Request) {
 
     if (!orderId) return NextResponse.json({ success: false, error: "معرف الطلب مطلوب" }, { status: 400 });
 
-    const existing = await prisma.order.findUnique({ where: { id: orderId } });
+    const existing = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: { items: true, kdsTickets: true },
+    });
     if (!existing) return NextResponse.json({ success: false, error: "الطلب غير موجود" }, { status: 404 });
+
+    if (action === "SEND_TO_KITCHEN") {
+      const updated = await prisma.order.update({
+        where: { id: orderId },
+        data: {
+          status: "PREPARING",
+          ...(cashierName && { cashierName }),
+        },
+        include: { items: true, branch: true, kdsTickets: true },
+      });
+
+      const openTickets = existing.kdsTickets.filter((t) => t.status !== "DONE");
+      if (openTickets.length === 0) {
+        await prisma.kdsTicket.create({
+          data: {
+            orderId: existing.id,
+            branchId: existing.branchId,
+            station: "KITCHEN",
+            itemsJson: JSON.stringify(existing.items.map((l) => ({ name: l.itemName, qty: l.quantity, notes: l.notes }))),
+            status: "IN_PREPARATION",
+          },
+        });
+      } else {
+        await prisma.kdsTicket.updateMany({
+          where: { orderId: existing.id, status: "QUEUED" },
+          data: { status: "IN_PREPARATION" },
+        });
+      }
+
+      return NextResponse.json({ success: true, message: "✅ تم اعتماد الطلب وتحويله للمطبخ KDS بنجاح", order: updated });
+    }
+
+    if (action === "MARK_READY") {
+      await prisma.kdsTicket.updateMany({
+        where: { orderId: existing.id, status: { not: "DONE" } },
+        data: { status: "DONE", completedAt: new Date() },
+      });
+      const updated = await prisma.order.update({
+        where: { id: orderId },
+        data: { status: "READY_TO_SERVE", ...(cashierName && { cashierName }) },
+        include: { items: true, branch: true, kdsTickets: true },
+      });
+      return NextResponse.json({ success: true, message: "✅ تم تجهيز الطلب وإشعار الطيار/الويتر", order: updated });
+    }
+
+    if (action === "CANCEL") {
+      await prisma.kdsTicket.updateMany({
+        where: { orderId: existing.id, status: { not: "DONE" } },
+        data: { status: "DONE", completedAt: new Date() },
+      });
+      const updated = await prisma.order.update({
+        where: { id: orderId },
+        data: { status: "CANCELLED", ...(cashierName && { cashierName }) },
+      });
+      if (existing.tableId) {
+        await prisma.diningTable.update({
+          where: { id: existing.tableId },
+          data: { status: "AVAILABLE", activeOrderId: null },
+        });
+      }
+      return NextResponse.json({ success: true, message: "تم إلغاء الطلب وتحرير الطاولة", order: updated });
+    }
 
     if (action === "REQUEST_BILL") {
       const updated = await prisma.order.update({
