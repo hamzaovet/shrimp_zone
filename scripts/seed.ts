@@ -1433,7 +1433,7 @@ async function main() {
     });
   }
 
-  console.log(`Shrimp Zone Seed Completed Successfully! Total Official SKUs: ${menuSeed.length}`);
+  console.log(`Shrimp Zone Seed Completed Successfully! Users: ${usersSeed.length}, Employees: ${empSeed.length}, StaffOnly: ${staffOnly}`);
 }
 
 main()
