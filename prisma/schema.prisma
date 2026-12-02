@@ -176,6 +176,8 @@ model Order {
   billPaymentMethod String?
 
   // Customer & Delivery
+  customerId        String?
+  customer          Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
   customerName      String?
   customerPhone     String?
   deliveryAddress   String?
@@ -366,4 +368,27 @@ model BrandSettings {
   facebookUrl  String   @default("https://www.facebook.com/shrimpzone1/")
   systemLocked Boolean  @default(false)
   updatedAt    DateTime @updatedAt
+}
+
+// ----------------------------------------------------
+// 10. VERIFIED DELIVERY CUSTOMERS & CRM (حسابات عملاء الدليفري الموثقة)
+// ----------------------------------------------------
+model Customer {
+  id              String    @id @default(cuid())
+  name            String
+  phone           String    @unique
+  email           String?   @unique
+  passwordHash    String?
+  defaultAddress  String?
+  defaultBranchId String?
+  isVerified      Boolean   @default(false)
+  verifyChannel   String    @default("EMAIL") // EMAIL, PHONE_OTP
+  otpCode         String?
+  otpExpiresAt    DateTime?
+  notes           String?
+  lastOrderAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  orders          Order[]
 }

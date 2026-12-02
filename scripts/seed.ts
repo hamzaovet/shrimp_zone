@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { prisma } from "../lib/prisma";
 
 async function main() {
@@ -173,7 +174,7 @@ async function main() {
       category: "MEALS",
       price: 525,
       description: "جمبري بترفلاي متبل + أرز صيادية",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-m01.jpg",
       isPopular: true,
       recipes: [{ code: "RM-101", qty: 0.35 }, { code: "RM-106", qty: 0.25 }, { code: "RM-108", qty: 0.08 }],
     },
@@ -183,7 +184,7 @@ async function main() {
       category: "MEALS",
       price: 495,
       description: "جمبري قشر وسط مشوي في الفرن مع خضار + أرز صيادية",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-m02.jpg",
       isPopular: true,
       recipes: [{ code: "RM-101", qty: 0.35 }, { code: "RM-106", qty: 0.25 }],
     },
@@ -193,7 +194,7 @@ async function main() {
       category: "MEALS",
       price: 550,
       description: "جمبري مخلي مع زبدة وثوم وخضار + أرز صيادية",
-      imageUrl: "/images/menu/bucket.jpg",
+      imageUrl: "/images/menu/sz-m03.jpg",
       recipes: [{ code: "RM-102", qty: 0.3 }, { code: "RM-106", qty: 0.25 }, { code: "RM-108", qty: 0.1 }],
     },
     {
@@ -202,7 +203,7 @@ async function main() {
       category: "MEALS",
       price: 550,
       description: "جمبري مخلي مع صوص سويت اند ساور + أرز صيادية",
-      imageUrl: "/images/menu/bucket.jpg",
+      imageUrl: "/images/menu/sz-m04.jpg",
       recipes: [{ code: "RM-102", qty: 0.3 }, { code: "RM-106", qty: 0.25 }, { code: "RM-108", qty: 0.1 }],
     },
     {
@@ -211,7 +212,7 @@ async function main() {
       category: "MEALS",
       price: 550,
       description: "جمبري مخلي مكسيكي حار مع صوص باربكيو + أرز صيادية",
-      imageUrl: "/images/menu/bucket.jpg",
+      imageUrl: "/images/menu/sz-m05.jpg",
       recipes: [{ code: "RM-102", qty: 0.3 }, { code: "RM-106", qty: 0.25 }, { code: "RM-108", qty: 0.1 }],
     },
     {
@@ -220,7 +221,7 @@ async function main() {
       category: "MEALS",
       price: 495,
       description: "جمبري قشر على الطريقة الاسكندراني + أرز صيادية",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-m06.jpg",
       recipes: [{ code: "RM-101", qty: 0.35 }, { code: "RM-106", qty: 0.25 }],
     },
     {
@@ -229,7 +230,7 @@ async function main() {
       category: "MEALS",
       price: 525,
       description: "جمبري كرسبي مقلي راس وذيل + أرز صيادية",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-m07.jpg",
       recipes: [{ code: "RM-101", qty: 0.35 }, { code: "RM-106", qty: 0.25 }],
     },
     {
@@ -238,7 +239,7 @@ async function main() {
       category: "MEALS",
       price: 295,
       description: "سمك فيليه مقلي مقرمش + أرز صيادية",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-m08.jpg",
       recipes: [{ code: "RM-104", qty: 0.3 }, { code: "RM-106", qty: 0.25 }],
     },
     {
@@ -247,7 +248,7 @@ async function main() {
       category: "MEALS",
       price: 325,
       description: "سمك فيليه مقلي مع صوص التارتار + أرز صيادية",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-m09.jpg",
       recipes: [{ code: "RM-104", qty: 0.3 }, { code: "RM-106", qty: 0.25 }, { code: "RM-108", qty: 0.08 }],
     },
     {
@@ -256,7 +257,7 @@ async function main() {
       category: "MEALS",
       price: 650,
       description: "سالمون مشوي مع صوص حار وزبدة وتوم + أرز صيادية",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-m10.jpg",
       isPopular: true,
       recipes: [{ code: "RM-111", qty: 0.28 }, { code: "RM-106", qty: 0.25 }, { code: "RM-108", qty: 0.08 }],
     },
@@ -266,7 +267,7 @@ async function main() {
       category: "MEALS",
       price: 650,
       description: "سالمون مشوي مع صوص كريمة الليمون + أرز صيادية",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-m11.jpg",
       recipes: [{ code: "RM-111", qty: 0.28 }, { code: "RM-106", qty: 0.25 }, { code: "RM-108", qty: 0.08 }],
     },
 
@@ -277,7 +278,7 @@ async function main() {
       category: "MINI_TRAYS",
       price: 850,
       description: "3 جمبري بترفلاي + 3 جمبري مشوي + 2 بلح بحر + 3 جمبري راس وديل + شرمب شوت + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-mt01.jpg",
       isPopular: true,
       recipes: [{ code: "RM-101", qty: 0.45 }, { code: "RM-105", qty: 0.15 }, { code: "RM-106", qty: 0.35 }],
     },
@@ -287,7 +288,7 @@ async function main() {
       category: "MINI_TRAYS",
       price: 895,
       description: "3 جمبري بترفلاي + 3 جمبري راس وذيل + 5 جمبري مقلي + 2 فيليه كرسبي + 3 بلح البحر + 1 كابوريا + شرمب شوت + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-mt02.jpg",
       isPopular: true,
       recipes: [{ code: "RM-101", qty: 0.4 }, { code: "RM-104", qty: 0.2 }, { code: "RM-105", qty: 0.25 }, { code: "RM-106", qty: 0.35 }],
     },
@@ -297,7 +298,7 @@ async function main() {
       category: "MINI_TRAYS",
       price: 925,
       description: "5 جمبري بترفلاي + 2 جمبري راس وديل + 5 جمبري دايناميت + 1 كابوريا + 2 بلح بحر + شرمب شوت + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-mt03.jpg",
       recipes: [{ code: "RM-101", qty: 0.45 }, { code: "RM-102", qty: 0.15 }, { code: "RM-105", qty: 0.25 }, { code: "RM-106", qty: 0.35 }],
     },
     {
@@ -306,7 +307,7 @@ async function main() {
       category: "MINI_TRAYS",
       price: 695,
       description: "3 جمبري بترفلاي + 2 بلح + 3 جمبري راس وديل + 2 فيليه كرسبي + شرمب شوت + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-mt04.jpg",
       recipes: [{ code: "RM-101", qty: 0.3 }, { code: "RM-104", qty: 0.2 }, { code: "RM-105", qty: 0.12 }, { code: "RM-106", qty: 0.35 }],
     },
 
@@ -317,7 +318,7 @@ async function main() {
       category: "TRAYS",
       price: 1600,
       description: "1/4 فيليه كرسبي + 1/4 ك جمبري مشوي + 1/4 ك جمبري بترفلاي + 1/4 ك جمبري راس وديل كرسبي + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr01.jpg",
       isPopular: true,
       recipes: [{ code: "RM-101", qty: 0.75 }, { code: "RM-104", qty: 0.25 }, { code: "RM-106", qty: 0.6 }],
     },
@@ -327,7 +328,7 @@ async function main() {
       category: "TRAYS",
       price: 3100,
       description: "1/2 ك جمبري مشوي + 1/2 ك جمبري بترفلاي + 1/2 ك جمبري راس وديل + 1/2 كابوريا اسكندراني + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr02.jpg",
       recipes: [{ code: "RM-101", qty: 1.5 }, { code: "RM-105", qty: 0.5 }, { code: "RM-106", qty: 0.8 }],
     },
     {
@@ -336,7 +337,7 @@ async function main() {
       category: "TRAYS",
       price: 3150,
       description: "1 ك جمبري بترفلاي + 1/2 ك جمبري مشوي + 1/2 ك فيليه كرسبي + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr03.jpg",
       recipes: [{ code: "RM-101", qty: 1.5 }, { code: "RM-104", qty: 0.5 }, { code: "RM-106", qty: 0.8 }],
     },
     {
@@ -345,7 +346,7 @@ async function main() {
       category: "TRAYS",
       price: 3650,
       description: "1/2 ك جمبري بترفلاي + 1/2 ك جمبري مشوي + 1/2 ك جمبري راس وديل كرسبي + 1/2 فيليه كرسبي بصوص التارتار + 1/2 بلح بحر + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr04.jpg",
       isPopular: true,
       recipes: [{ code: "RM-101", qty: 1.5 }, { code: "RM-104", qty: 0.5 }, { code: "RM-105", qty: 0.5 }, { code: "RM-106", qty: 0.9 }],
     },
@@ -355,7 +356,7 @@ async function main() {
       category: "TRAYS",
       price: 4250,
       description: "2 استاكوزا + 1/2 ك جمبري بترفلاي + 1/4 جمبري دايناميت + 1/4 ك جمبري راس وديل كرسبي + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr05.jpg",
       recipes: [{ code: "RM-112", qty: 2 }, { code: "RM-101", qty: 0.75 }, { code: "RM-102", qty: 0.25 }, { code: "RM-106", qty: 0.9 }],
     },
     {
@@ -364,7 +365,7 @@ async function main() {
       category: "TRAYS",
       price: 4950,
       description: "1/2 جمبري مقلي راس وديل + 1/2 جمبري بترفلاي + 1/2 جمبري مشوي + 1/2 جمبري مقلي + 1 ك فيليه كرسبي + 1/2 بلح بحر + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr06.jpg",
       recipes: [{ code: "RM-101", qty: 2.0 }, { code: "RM-104", qty: 1.0 }, { code: "RM-105", qty: 0.5 }, { code: "RM-106", qty: 1.0 }],
     },
     {
@@ -373,7 +374,7 @@ async function main() {
       category: "TRAYS",
       price: 6250,
       description: "1/2 ك جمبري بترفلاي + 1/2 جمبري مشوي + 1/2 جمبري راس وديل كرسبي + 1/2 ك جمبري مقلي + 1 ك فيليه كرسبي + 1/2 ك بلح بحر + 1 ك كابوريا + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr07.jpg",
       isPopular: true,
       recipes: [{ code: "RM-101", qty: 2.0 }, { code: "RM-104", qty: 1.0 }, { code: "RM-105", qty: 1.5 }, { code: "RM-106", qty: 1.2 }],
     },
@@ -383,7 +384,7 @@ async function main() {
       category: "TRAYS",
       price: 9950,
       description: "3 استاكوزا + 1 ك جمبري بترفلاي + 1/2 جمبري مشوي + 1 ك فيليه كرسبي + 1/2 ك جمبري راس وديل + 1/2 ك سبيط كرسبي + 1/2 ك بلح بحر + 1 ك كابوريا + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr08.jpg",
       isPopular: true,
       recipes: [{ code: "RM-112", qty: 3 }, { code: "RM-101", qty: 2.0 }, { code: "RM-103", qty: 0.5 }, { code: "RM-104", qty: 1.0 }, { code: "RM-105", qty: 1.5 }, { code: "RM-106", qty: 1.5 }],
     },
@@ -393,7 +394,7 @@ async function main() {
       category: "TRAYS",
       price: 4450,
       description: "2 استاكوزا + 1/2 كابوريا اسكندراني + 1/4 ك سبيط كرسبي + 1/4 بترفلاي + 1/4 ك جمبري مشوي + 1/4 بلح بحر + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr09.jpg",
       recipes: [{ code: "RM-112", qty: 2 }, { code: "RM-101", qty: 0.5 }, { code: "RM-103", qty: 0.25 }, { code: "RM-105", qty: 0.75 }, { code: "RM-106", qty: 0.9 }],
     },
     {
@@ -402,7 +403,7 @@ async function main() {
       category: "TRAYS",
       price: 9250,
       description: "1 ك جمبري بترفلاي + 1 ك جمبري مشوي + 1 ك جمبري راس وديل + 1/2 جمبري زبدة + 1/2 جمبري دايناميت + 1/2 بلح بحر + 1 ك فيليه كرسبي + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr10.jpg",
       recipes: [{ code: "RM-101", qty: 3.0 }, { code: "RM-102", qty: 1.0 }, { code: "RM-104", qty: 1.0 }, { code: "RM-105", qty: 0.5 }, { code: "RM-106", qty: 1.5 }],
     },
     {
@@ -411,7 +412,7 @@ async function main() {
       category: "TRAYS",
       price: 10500,
       description: "1.5 ك جمبري بترفلاي + 1 ك جمبري مشوي + 1 ك جمبري راس وديل + 1/2 جمبري زبدة + 1.5 ك فيليه كرسبي + 1/2 سبيط كرسبي + 1 ك بلح بحر + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr11.jpg",
       recipes: [{ code: "RM-101", qty: 3.5 }, { code: "RM-102", qty: 0.5 }, { code: "RM-103", qty: 0.5 }, { code: "RM-104", qty: 1.5 }, { code: "RM-105", qty: 1.0 }, { code: "RM-106", qty: 1.8 }],
     },
     {
@@ -420,7 +421,7 @@ async function main() {
       category: "TRAYS",
       price: 2950,
       description: "1/4 ك جمبري مشوي + 1/4 ك جمبري بترفلاي + 1/4 ك جمبري راس وذيل + 1/4 ك جمبري زبده + 1/4 ك جمبري دايناميت + 1/4 ك فيليه كرسبي + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr12.jpg",
       recipes: [{ code: "RM-101", qty: 0.75 }, { code: "RM-102", qty: 0.5 }, { code: "RM-104", qty: 0.25 }, { code: "RM-106", qty: 0.8 }],
     },
     {
@@ -429,7 +430,7 @@ async function main() {
       category: "TRAYS",
       price: 4950,
       description: "2 استاكوزا + 1/4 ك جمبري مشوي + 1/2 ك جمبري بترفلاي + 1/4 بلح البحر + 1/4 ك جمبري راس وذيل + 1/4 ك فيليه كرسبي + 1/4 ك كابوريا + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr13.jpg",
       recipes: [{ code: "RM-112", qty: 2 }, { code: "RM-101", qty: 1.0 }, { code: "RM-104", qty: 0.25 }, { code: "RM-105", qty: 0.5 }, { code: "RM-106", qty: 1.0 }],
     },
     {
@@ -438,7 +439,7 @@ async function main() {
       category: "TRAYS",
       price: 14250,
       description: "5 استاكوزا + 1 ك بترفلاي + 1/2 راس وديل + 1/2 جمبري مشوي + 1/2 جمبري زبدة + 1/2 سبيط كرسبي + 1 ك فيليه كرسبي + 1 ك كابوريا + 1 ك بلح بحر + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr14.jpg",
       recipes: [{ code: "RM-112", qty: 5 }, { code: "RM-101", qty: 2.0 }, { code: "RM-102", qty: 0.5 }, { code: "RM-103", qty: 0.5 }, { code: "RM-104", qty: 1.0 }, { code: "RM-105", qty: 2.0 }, { code: "RM-106", qty: 2.0 }],
     },
     {
@@ -447,7 +448,7 @@ async function main() {
       category: "TRAYS",
       price: 19500,
       description: "8 استاكوزا + 1.5 ك جمبري بترفلاي + 1 ك جمبري راس وديل كرسبي + 1 ك جمبري اسكندراني + 1/2 جمبري زبدة + 1 ك فيليه كرسبي + 1.5 ك كابوريا اسكندراني + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr15.jpg",
       recipes: [{ code: "RM-112", qty: 8 }, { code: "RM-101", qty: 3.5 }, { code: "RM-102", qty: 0.5 }, { code: "RM-104", qty: 1.0 }, { code: "RM-105", qty: 1.5 }, { code: "RM-106", qty: 2.5 }],
     },
     {
@@ -456,7 +457,7 @@ async function main() {
       category: "TRAYS",
       price: 17950,
       description: "6 استاكوزا + 1 ك بترفلاي + 1 ك راس وديل + 1 ك جمبري مشوي + 1 ك سبيط كرسبي + 1/2 جمبري زبدة + 1 ك فيليه كرسبي + 1 ك كابوريا + 1 ك بلح بحر + أرز",
-      imageUrl: "/images/menu/tray.jpg",
+      imageUrl: "/images/menu/sz-tr16.jpg",
       recipes: [{ code: "RM-112", qty: 6 }, { code: "RM-101", qty: 3.0 }, { code: "RM-102", qty: 0.5 }, { code: "RM-103", qty: 1.0 }, { code: "RM-104", qty: 1.0 }, { code: "RM-105", qty: 2.0 }, { code: "RM-106", qty: 2.2 }],
     },
     {
@@ -465,7 +466,7 @@ async function main() {
       category: "TRAYS",
       price: 1750,
       description: "3/4 جمبري + 1/4 ك بلح بحر + أرز",
-      imageUrl: "/images/menu/bucket.jpg",
+      imageUrl: "/images/menu/sz-tr17.jpg",
       isPopular: true,
       recipes: [{ code: "RM-101", qty: 0.75 }, { code: "RM-105", qty: 0.25 }, { code: "RM-106", qty: 0.5 }, { code: "RM-110", qty: 1 }],
     },
@@ -477,7 +478,7 @@ async function main() {
       category: "TAGINES",
       price: 695,
       description: "بيض سبيط - جمبري - سبيط بصوص الديناميت في الفرن",
-      imageUrl: "/images/menu/tagine.jpg",
+      imageUrl: "/images/menu/sz-tg01.jpg",
       isPopular: true,
       recipes: [{ code: "RM-102", qty: 0.25 }, { code: "RM-103", qty: 0.15 }, { code: "RM-113", qty: 0.15 }, { code: "RM-108", qty: 0.15 }],
     },
@@ -487,7 +488,7 @@ async function main() {
       category: "TAGINES",
       price: 850,
       description: "كافيار - فليه - جمبري - بلح بحر - سبيط",
-      imageUrl: "/images/menu/tagine.jpg",
+      imageUrl: "/images/menu/sz-tg02.jpg",
       isPopular: true,
       recipes: [{ code: "RM-102", qty: 0.25 }, { code: "RM-103", qty: 0.15 }, { code: "RM-104", qty: 0.15 }, { code: "RM-105", qty: 0.15 }, { code: "RM-113", qty: 0.2 }],
     },
@@ -497,7 +498,7 @@ async function main() {
       category: "TAGINES",
       price: 750,
       description: "طاجن بيض سبيط طازج بالخلطة المميزة في الفرن",
-      imageUrl: "/images/menu/tagine.jpg",
+      imageUrl: "/images/menu/sz-tg03.jpg",
       recipes: [{ code: "RM-113", qty: 0.35 }, { code: "RM-108", qty: 0.15 }],
     },
     {
@@ -506,7 +507,7 @@ async function main() {
       category: "TAGINES",
       price: 695,
       description: "جمبري مخلي بالكريمة الغنية والوايت صوص",
-      imageUrl: "/images/menu/tagine.jpg",
+      imageUrl: "/images/menu/sz-tg04.jpg",
       recipes: [{ code: "RM-102", qty: 0.32 }, { code: "RM-108", qty: 0.2 }],
     },
     {
@@ -515,7 +516,7 @@ async function main() {
       category: "TAGINES",
       price: 750,
       description: "بلح بحر - كابوريا - بيض سبيط - جمبري - سبيط",
-      imageUrl: "/images/menu/tagine.jpg",
+      imageUrl: "/images/menu/sz-tg05.jpg",
       recipes: [{ code: "RM-102", qty: 0.2 }, { code: "RM-103", qty: 0.15 }, { code: "RM-105", qty: 0.25 }, { code: "RM-113", qty: 0.12 }],
     },
     {
@@ -524,7 +525,7 @@ async function main() {
       category: "TAGINES",
       price: 625,
       description: "جمبري بصلصة الصيادية الإسكندراني في الفرن",
-      imageUrl: "/images/menu/tagine.jpg",
+      imageUrl: "/images/menu/sz-tg06.jpg",
       recipes: [{ code: "RM-102", qty: 0.3 }, { code: "RM-108", qty: 0.15 }],
     },
     {
@@ -533,7 +534,7 @@ async function main() {
       category: "TAGINES",
       price: 625,
       description: "تشكيلة سي فود فاخرة بالكريمة والوايت صوص",
-      imageUrl: "/images/menu/tagine.jpg",
+      imageUrl: "/images/menu/sz-tg07.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-103", qty: 0.15 }, { code: "RM-104", qty: 0.15 }, { code: "RM-108", qty: 0.2 }],
     },
     {
@@ -542,7 +543,7 @@ async function main() {
       category: "TAGINES",
       price: 625,
       description: "تشكيلة سي فود بالصيادية المصرية في الفرن",
-      imageUrl: "/images/menu/tagine.jpg",
+      imageUrl: "/images/menu/sz-tg08.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-103", qty: 0.15 }, { code: "RM-104", qty: 0.15 }],
     },
     {
@@ -551,7 +552,7 @@ async function main() {
       category: "TAGINES",
       price: 695,
       description: "جمبري مقلي غرقان في المايونيز والموتزاريلا على الأرز",
-      imageUrl: "/images/menu/tagine.jpg",
+      imageUrl: "/images/menu/sz-tg09.jpg",
       isPopular: true,
       recipes: [{ code: "RM-102", qty: 0.3 }, { code: "RM-106", qty: 0.2 }, { code: "RM-108", qty: 0.2 }],
     },
@@ -561,7 +562,7 @@ async function main() {
       category: "TAGINES",
       price: 650,
       description: "بيض سبيط - جمبري - سبيط - فيليه بالسمنة البلدي",
-      imageUrl: "/images/menu/tagine.jpg",
+      imageUrl: "/images/menu/sz-tg10.jpg",
       recipes: [{ code: "RM-102", qty: 0.2 }, { code: "RM-103", qty: 0.15 }, { code: "RM-104", qty: 0.15 }, { code: "RM-113", qty: 0.15 }],
     },
     {
@@ -570,7 +571,7 @@ async function main() {
       category: "TAGINES",
       price: 550,
       description: "جمبري - سبيط - بطارخ - بيض سبيط - فيليه",
-      imageUrl: "/images/menu/tagine.jpg",
+      imageUrl: "/images/menu/sz-tg11.jpg",
       isPopular: true,
       recipes: [{ code: "RM-102", qty: 0.2 }, { code: "RM-103", qty: 0.15 }, { code: "RM-104", qty: 0.12 }, { code: "RM-113", qty: 0.15 }],
     },
@@ -582,7 +583,7 @@ async function main() {
       category: "SOUPS",
       price: 295,
       description: "شوربة جمبري بيسك غنية بالنكهة البحرية",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sp01.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-108", qty: 0.12 }],
     },
     {
@@ -591,7 +592,7 @@ async function main() {
       category: "SOUPS",
       price: 325,
       description: "جمبري وسبيط وفيليه وكابوريا في مرق السي فود بالكريمة",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sp02.jpg",
       isPopular: true,
       recipes: [{ code: "RM-102", qty: 0.15 }, { code: "RM-103", qty: 0.12 }, { code: "RM-104", qty: 0.1 }, { code: "RM-108", qty: 0.15 }],
     },
@@ -601,7 +602,7 @@ async function main() {
       category: "SOUPS",
       price: 650,
       description: "شوربة شرمب زون المميزة بالسي فود الكامل والكريمة",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sp03.jpg",
       recipes: [{ code: "RM-102", qty: 0.25 }, { code: "RM-103", qty: 0.15 }, { code: "RM-105", qty: 0.2 }, { code: "RM-113", qty: 0.1 }],
     },
     {
@@ -610,7 +611,7 @@ async function main() {
       category: "SOUPS",
       price: 260,
       description: "ملوخية مصرية خضراء محضرة بالجمبري الطازج والطشة",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sp04.jpg",
       isPopular: true,
       recipes: [{ code: "RM-102", qty: 0.2 }, { code: "RM-114", qty: 0.3 }],
     },
@@ -620,7 +621,7 @@ async function main() {
       category: "SOUPS",
       price: 45,
       description: "كوب مرق جمبري بالخلطة البحرية الساخنة",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sp05.jpg",
       recipes: [{ code: "RM-102", qty: 0.05 }],
     },
     {
@@ -629,7 +630,7 @@ async function main() {
       category: "SOUPS",
       price: 25,
       description: "شوت بحري خاص سريع التحضير",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sp06.jpg",
       recipes: [],
     },
 
@@ -640,7 +641,7 @@ async function main() {
       category: "PASTA",
       price: 450,
       description: "مكرونة بالجمبري وصوص الكريمة وموتزاريلا ذائبة في الفرن",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-ps01.jpg",
       recipes: [{ code: "RM-102", qty: 0.22 }, { code: "RM-107", qty: 0.28 }, { code: "RM-108", qty: 0.2 }],
     },
     {
@@ -649,7 +650,7 @@ async function main() {
       category: "PASTA",
       price: 495,
       description: "مكرونة بالسي فود المتنوع والكريمة والموتزاريلا في الفرن",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-ps02.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-103", qty: 0.12 }, { code: "RM-107", qty: 0.28 }, { code: "RM-108", qty: 0.2 }],
     },
     {
@@ -658,7 +659,7 @@ async function main() {
       category: "PASTA",
       price: 395,
       description: "مكرونة بالصلصة الحمراء الإيطالية مع الجمبري",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-ps03.jpg",
       recipes: [{ code: "RM-102", qty: 0.22 }, { code: "RM-107", qty: 0.28 }],
     },
     {
@@ -667,7 +668,7 @@ async function main() {
       category: "PASTA",
       price: 495,
       description: "طاجن باستا فرن بالجمبري وميكس الأجبان",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-ps04.jpg",
       recipes: [{ code: "RM-102", qty: 0.22 }, { code: "RM-107", qty: 0.28 }, { code: "RM-108", qty: 0.22 }],
     },
     {
@@ -676,7 +677,7 @@ async function main() {
       category: "PASTA",
       price: 425,
       description: "مكرونة ألفريدو بالوايت صوص والجمبري الطازج",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-ps05.jpg",
       isPopular: true,
       recipes: [{ code: "RM-102", qty: 0.22 }, { code: "RM-107", qty: 0.28 }, { code: "RM-108", qty: 0.2 }],
     },
@@ -686,7 +687,7 @@ async function main() {
       category: "PASTA",
       price: 795,
       description: "باستا ألفريدو فاخرة مع الكافيار والسي فود",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-ps06.jpg",
       recipes: [{ code: "RM-102", qty: 0.2 }, { code: "RM-113", qty: 0.15 }, { code: "RM-107", qty: 0.28 }, { code: "RM-108", qty: 0.2 }],
     },
     {
@@ -695,7 +696,7 @@ async function main() {
       category: "PASTA",
       price: 595,
       description: "جمبري - بلح بحر - سبيط - كريمة",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-ps07.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-103", qty: 0.12 }, { code: "RM-105", qty: 0.15 }, { code: "RM-107", qty: 0.28 }, { code: "RM-108", qty: 0.2 }],
     },
 
@@ -706,7 +707,7 @@ async function main() {
       category: "RICE",
       price: 60,
       description: "أرز صيادية مصري مبهر على الطريقة الأصلية",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-rc01.jpg",
       recipes: [{ code: "RM-106", qty: 0.25 }],
     },
     {
@@ -715,7 +716,7 @@ async function main() {
       category: "RICE",
       price: 250,
       description: "أرز صيادية مع قطع جمبري مقرمش وصوص دايناميت - حجم وسط",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-rc02.jpg",
       isPopular: true,
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-106", qty: 0.28 }, { code: "RM-108", qty: 0.08 }],
     },
@@ -725,7 +726,7 @@ async function main() {
       category: "RICE",
       price: 320,
       description: "أرز صيادية مع قطع جمبري مقرمش وصوص دايناميت - حجم كبير",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-rc02.jpg",
       recipes: [{ code: "RM-102", qty: 0.25 }, { code: "RM-106", qty: 0.4 }, { code: "RM-108", qty: 0.1 }],
     },
     {
@@ -734,7 +735,7 @@ async function main() {
       category: "RICE",
       price: 250,
       description: "أرز صيادية مع جمبري وصوص تارتار - حجم وسط",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-rc04.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-106", qty: 0.28 }, { code: "RM-108", qty: 0.08 }],
     },
     {
@@ -743,7 +744,7 @@ async function main() {
       category: "RICE",
       price: 320,
       description: "أرز صيادية مع جمبري وصوص تارتار - حجم كبير",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-rc04.jpg",
       recipes: [{ code: "RM-102", qty: 0.25 }, { code: "RM-106", qty: 0.4 }, { code: "RM-108", qty: 0.1 }],
     },
     {
@@ -752,7 +753,7 @@ async function main() {
       category: "RICE",
       price: 250,
       description: "أرز صيادية مع جمبري وصوص بترفلاي - حجم وسط",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-rc06.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-106", qty: 0.28 }, { code: "RM-108", qty: 0.08 }],
     },
     {
@@ -761,7 +762,7 @@ async function main() {
       category: "RICE",
       price: 320,
       description: "أرز صيادية مع جمبري وصوص بترفلاي - حجم كبير",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-rc06.jpg",
       recipes: [{ code: "RM-102", qty: 0.25 }, { code: "RM-106", qty: 0.4 }, { code: "RM-108", qty: 0.1 }],
     },
     {
@@ -770,7 +771,7 @@ async function main() {
       category: "RICE",
       price: 250,
       description: "أرز صيادية مع جمبري مقلي كرسبي - حجم وسط",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-rc08.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-106", qty: 0.28 }],
     },
     {
@@ -779,7 +780,7 @@ async function main() {
       category: "RICE",
       price: 320,
       description: "أرز صيادية مع جمبري مقلي كرسبي - حجم كبير",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-rc08.jpg",
       recipes: [{ code: "RM-102", qty: 0.25 }, { code: "RM-106", qty: 0.4 }],
     },
     {
@@ -788,7 +789,7 @@ async function main() {
       category: "RICE",
       price: 160,
       description: "أرز صيادية مع قطع سمك فيليه كرسبي - حجم وسط",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-rc10.jpg",
       recipes: [{ code: "RM-104", qty: 0.18 }, { code: "RM-106", qty: 0.28 }],
     },
     {
@@ -797,7 +798,7 @@ async function main() {
       category: "RICE",
       price: 190,
       description: "أرز صيادية مع قطع سمك فيليه كرسبي - حجم كبير",
-      imageUrl: "/images/menu/pasta.jpg",
+      imageUrl: "/images/menu/sz-rc10.jpg",
       recipes: [{ code: "RM-104", qty: 0.24 }, { code: "RM-106", qty: 0.38 }],
     },
 
@@ -808,7 +809,7 @@ async function main() {
       category: "SANDWICHES",
       price: 165,
       description: "جمبري مقرمش بصوص الدايناميت الحار في عيش بلدي طازج",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw01.jpg",
       isPopular: true,
       recipes: [{ code: "RM-102", qty: 0.15 }, { code: "RM-108", qty: 0.06 }, { code: "RM-109", qty: 1 }],
     },
@@ -818,7 +819,7 @@ async function main() {
       category: "SANDWICHES",
       price: 195,
       description: "جمبري مقرمش بصوص الدايناميت الحار في عيش فينو فرنساوي",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw01.jpg",
       isPopular: true,
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-108", qty: 0.07 }, { code: "RM-109", qty: 1 }],
     },
@@ -828,7 +829,7 @@ async function main() {
       category: "SANDWICHES",
       price: 165,
       description: "جمبري مع صوص التارتار في عيش بلدي",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw03.jpg",
       recipes: [{ code: "RM-102", qty: 0.15 }, { code: "RM-108", qty: 0.06 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -837,7 +838,7 @@ async function main() {
       category: "SANDWICHES",
       price: 195,
       description: "جمبري مع صوص التارتار في عيش فينو",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw03.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-108", qty: 0.07 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -846,7 +847,7 @@ async function main() {
       category: "SANDWICHES",
       price: 165,
       description: "جمبري بالمايونيز في عيش بلدي",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw05.jpg",
       recipes: [{ code: "RM-102", qty: 0.15 }, { code: "RM-108", qty: 0.06 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -855,7 +856,7 @@ async function main() {
       category: "SANDWICHES",
       price: 195,
       description: "جمبري بالمايونيز في عيش فينو",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw05.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-108", qty: 0.07 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -864,7 +865,7 @@ async function main() {
       category: "SANDWICHES",
       price: 165,
       description: "جمبري حار مع صوص الجبنة في عيش بلدي",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw07.jpg",
       recipes: [{ code: "RM-102", qty: 0.15 }, { code: "RM-108", qty: 0.06 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -873,7 +874,7 @@ async function main() {
       category: "SANDWICHES",
       price: 195,
       description: "جمبري حار مع صوص الجبنة في عيش فينو",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw07.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-108", qty: 0.07 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -882,7 +883,7 @@ async function main() {
       category: "SANDWICHES",
       price: 165,
       description: "جمبري مقلي ذهبي في عيش بلدي",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw09.jpg",
       recipes: [{ code: "RM-102", qty: 0.15 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -891,7 +892,7 @@ async function main() {
       category: "SANDWICHES",
       price: 195,
       description: "جمبري مقلي ذهبي في عيش فينو",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw09.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -900,7 +901,7 @@ async function main() {
       category: "SANDWICHES",
       price: 165,
       description: "جمبري كرسبي مقرمش في عيش بلدي",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw11.jpg",
       recipes: [{ code: "RM-102", qty: 0.15 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -909,7 +910,7 @@ async function main() {
       category: "SANDWICHES",
       price: 195,
       description: "جمبري كرسبي مقرمش في عيش فينو",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw11.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -918,7 +919,7 @@ async function main() {
       category: "SANDWICHES",
       price: 165,
       description: "جمبري فاهيتا مع الفلفل والألوان في عيش بلدي",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw13.jpg",
       recipes: [{ code: "RM-102", qty: 0.15 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -927,7 +928,7 @@ async function main() {
       category: "SANDWICHES",
       price: 195,
       description: "جمبري فاهيتا مع الفلفل والألوان في عيش فينو",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw13.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -936,7 +937,7 @@ async function main() {
       category: "SANDWICHES",
       price: 165,
       description: "جمبري مع صوص البترفلاي الخاص في عيش بلدي",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw15.jpg",
       recipes: [{ code: "RM-102", qty: 0.15 }, { code: "RM-108", qty: 0.06 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -945,7 +946,7 @@ async function main() {
       category: "SANDWICHES",
       price: 195,
       description: "جمبري مع صوص البترفلاي الخاص في عيش فينو",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw15.jpg",
       recipes: [{ code: "RM-102", qty: 0.18 }, { code: "RM-108", qty: 0.07 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -954,7 +955,7 @@ async function main() {
       category: "SANDWICHES",
       price: 185,
       description: "بطارخ وبيض سبيط متبل في عيش بلدي",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw17.jpg",
       recipes: [{ code: "RM-113", qty: 0.15 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -963,7 +964,7 @@ async function main() {
       category: "SANDWICHES",
       price: 220,
       description: "بطارخ وبيض سبيط متبل في عيش فينو",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw17.jpg",
       recipes: [{ code: "RM-113", qty: 0.18 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -972,7 +973,7 @@ async function main() {
       category: "SANDWICHES",
       price: 185,
       description: "حلقات سبيط كرسبي مقرمشة في عيش بلدي",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw19.jpg",
       recipes: [{ code: "RM-103", qty: 0.18 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -981,7 +982,7 @@ async function main() {
       category: "SANDWICHES",
       price: 220,
       description: "حلقات سبيط كرسبي مقرمشة في عيش فينو",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw19.jpg",
       recipes: [{ code: "RM-103", qty: 0.22 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -990,7 +991,7 @@ async function main() {
       category: "SANDWICHES",
       price: 95,
       description: "سمك فيليه كرسبي مقرمش في عيش بلدي",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw21.jpg",
       recipes: [{ code: "RM-104", qty: 0.15 }, { code: "RM-109", qty: 1 }],
     },
     {
@@ -999,7 +1000,7 @@ async function main() {
       category: "SANDWICHES",
       price: 125,
       description: "سمك فيليه كرسبي مقرمش في عيش فينو",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sw21.jpg",
       recipes: [{ code: "RM-104", qty: 0.18 }, { code: "RM-109", qty: 1 }],
     },
 
@@ -1010,7 +1011,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 45,
       description: "سلطة طحينة بالخل والثوم والكمون",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sl01.jpg",
       recipes: [{ code: "RM-116", qty: 0.12 }],
     },
     {
@@ -1019,7 +1020,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 50,
       description: "باذنجان مشوي بالطحينة والتوابل",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sl02.jpg",
       recipes: [{ code: "RM-116", qty: 0.15 }],
     },
     {
@@ -1028,7 +1029,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 45,
       description: "سلطة خضراء بلدي طازجة",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sl03.jpg",
       recipes: [{ code: "RM-116", qty: 0.15 }],
     },
     {
@@ -1037,7 +1038,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 30,
       description: "تشكيلة مخلل بيتي",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sl04.jpg",
       recipes: [{ code: "RM-116", qty: 0.1 }],
     },
     {
@@ -1046,7 +1047,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 110,
       description: "سلطة رنجة مدخنة بالطحينة والبصل والفلفل",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sl05.jpg",
       recipes: [{ code: "RM-116", qty: 0.25 }],
     },
     {
@@ -1055,7 +1056,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 220,
       description: "رنجة فاخرة مزينة بالكافيار",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sl06.jpg",
       recipes: [{ code: "RM-116", qty: 0.25 }, { code: "RM-113", qty: 0.08 }],
     },
     {
@@ -1064,7 +1065,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 40,
       description: "صوص ثومية كريمي",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sl07.jpg",
       recipes: [{ code: "RM-108", qty: 0.08 }],
     },
     {
@@ -1073,7 +1074,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 40,
       description: "باذنجان مخلل بالتتبيلة الحمراء والليمون",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sl08.jpg",
       recipes: [{ code: "RM-116", qty: 0.15 }],
     },
     {
@@ -1082,7 +1083,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 50,
       description: "صوص دايناميت شرمب زون الحار",
-      imageUrl: "/images/menu/bucket.jpg",
+      imageUrl: "/images/menu/sz-sl09.jpg",
       recipes: [{ code: "RM-108", qty: 0.1 }],
     },
     {
@@ -1091,7 +1092,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 50,
       description: "صوص باربكيو مدخن",
-      imageUrl: "/images/menu/bucket.jpg",
+      imageUrl: "/images/menu/sz-sl10.jpg",
       recipes: [{ code: "RM-108", qty: 0.1 }],
     },
     {
@@ -1100,7 +1101,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 50,
       description: "صوص سويت اند ساور الأصلي",
-      imageUrl: "/images/menu/bucket.jpg",
+      imageUrl: "/images/menu/sz-sl11.jpg",
       recipes: [{ code: "RM-108", qty: 0.1 }],
     },
     {
@@ -1109,7 +1110,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 50,
       description: "صوص التارتار للأسماك والمقليات",
-      imageUrl: "/images/menu/bucket.jpg",
+      imageUrl: "/images/menu/sz-sl12.jpg",
       recipes: [{ code: "RM-108", qty: 0.1 }],
     },
     {
@@ -1118,7 +1119,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 50,
       description: "صوص بترفلاي الزبدة والتوابل الخاص",
-      imageUrl: "/images/menu/bucket.jpg",
+      imageUrl: "/images/menu/sz-sl13.jpg",
       recipes: [{ code: "RM-108", qty: 0.1 }],
     },
     {
@@ -1127,7 +1128,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 25,
       description: "طبق جرجير طازج مع شرائح ليمون وفلفل",
-      imageUrl: "/images/menu/molokhia.jpg",
+      imageUrl: "/images/menu/sz-sl14.jpg",
       recipes: [],
     },
     {
@@ -1136,7 +1137,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 125,
       description: "صوص البهاريز البحري المركز الغني",
-      imageUrl: "/images/menu/bucket.jpg",
+      imageUrl: "/images/menu/sz-sl15.jpg",
       recipes: [{ code: "RM-108", qty: 0.2 }],
     },
     {
@@ -1145,7 +1146,7 @@ async function main() {
       category: "SALADS_SAUCES",
       price: 20,
       description: "سلة عيش بلدي أو محمص",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-sl16.jpg",
       recipes: [{ code: "RM-109", qty: 2 }],
     },
 
@@ -1156,7 +1157,7 @@ async function main() {
       category: "APPETIZERS",
       price: 60,
       description: "بطاطس فرايز ذهبية مقرمشة",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-ap01.jpg",
       recipes: [{ code: "RM-115", qty: 0.25 }],
     },
     {
@@ -1165,7 +1166,7 @@ async function main() {
       category: "APPETIZERS",
       price: 110,
       description: "بطاطس فرايز مغطاة بمكس صوصات شرمب زون",
-      imageUrl: "/images/menu/sandwich.jpg",
+      imageUrl: "/images/menu/sz-ap02.jpg",
       recipes: [{ code: "RM-115", qty: 0.25 }, { code: "RM-108", qty: 0.1 }],
     },
     {
@@ -1174,7 +1175,7 @@ async function main() {
       category: "APPETIZERS",
       price: 295,
       description: "بطاطس فرايز مع جمبري مقرمش وصوص دايناميت",
-      imageUrl: "/images/menu/bucket.jpg",
+      imageUrl: "/images/menu/sz-ap03.jpg",
       isPopular: true,
       recipes: [{ code: "RM-115", qty: 0.25 }, { code: "RM-102", qty: 0.18 }, { code: "RM-108", qty: 0.12 }],
     },
@@ -1184,7 +1185,7 @@ async function main() {
       category: "APPETIZERS",
       price: 250,
       description: "طبق جمبري دايناميت مقرمش غرقان في الصوص",
-      imageUrl: "/images/menu/bucket.jpg",
+      imageUrl: "/images/menu/sz-ap04.jpg",
       isPopular: true,
       recipes: [{ code: "RM-102", qty: 0.22 }, { code: "RM-108", qty: 0.1 }],
     },
@@ -1194,7 +1195,7 @@ async function main() {
       category: "APPETIZERS",
       price: 250,
       description: "طبق جمبري مقرمش مع صوص التارتار",
-      imageUrl: "/images/menu/bucket.jpg",
+      imageUrl: "/images/menu/sz-ap05.jpg",
       recipes: [{ code: "RM-102", qty: 0.22 }, { code: "RM-108", qty: 0.1 }],
     },
     {
@@ -1203,7 +1204,7 @@ async function main() {
       category: "APPETIZERS",
       price: 250,
       description: "طبق جمبري مقرمش مع المايونيز",
-      imageUrl: "/images/menu/bucket.jpg",
+      imageUrl: "/images/menu/sz-ap06.jpg",
       recipes: [{ code: "RM-102", qty: 0.22 }, { code: "RM-108", qty: 0.1 }],
     },
 
@@ -1214,7 +1215,7 @@ async function main() {
       category: "DRINKS",
       price: 30,
       description: "كانز مثلج يُقدم مع وجبتك",
-      imageUrl: "/images/menu/drinks.jpg",
+      imageUrl: "/images/menu/sz-dr01.jpg",
       prepStation: "DRINKS",
       recipes: [{ code: "RM-117", qty: 1 }],
     },
@@ -1224,7 +1225,7 @@ async function main() {
       category: "DRINKS",
       price: 20,
       description: "زجاجة مياه معدنية باردة",
-      imageUrl: "/images/menu/drinks.jpg",
+      imageUrl: "/images/menu/sz-dr02.jpg",
       prepStation: "DRINKS",
       recipes: [{ code: "RM-117", qty: 1 }],
     },
@@ -1234,7 +1235,7 @@ async function main() {
       category: "DRINKS",
       price: 50,
       description: "عصير ليمون فريش بالنعناع والثلج",
-      imageUrl: "/images/menu/drinks.jpg",
+      imageUrl: "/images/menu/sz-dr03.jpg",
       prepStation: "DRINKS",
       recipes: [{ code: "RM-117", qty: 1 }],
     },
@@ -1244,7 +1245,7 @@ async function main() {
       category: "DRINKS",
       price: 25,
       description: "شاي ساخن على المزاج",
-      imageUrl: "/images/menu/drinks.jpg",
+      imageUrl: "/images/menu/sz-dr04.jpg",
       prepStation: "DRINKS",
       recipes: [],
     },
@@ -1254,7 +1255,7 @@ async function main() {
       category: "DRINKS",
       price: 40,
       description: "قهوة تركي مظبوطة على الفحم أو السبرتاية",
-      imageUrl: "/images/menu/drinks.jpg",
+      imageUrl: "/images/menu/sz-dr05.jpg",
       prepStation: "DRINKS",
       recipes: [],
     },
@@ -1264,7 +1265,7 @@ async function main() {
       category: "DRINKS",
       price: 60,
       description: "شوت إسبريسو طازج",
-      imageUrl: "/images/menu/drinks.jpg",
+      imageUrl: "/images/menu/sz-dr06.jpg",
       prepStation: "DRINKS",
       recipes: [],
     },
@@ -1351,6 +1352,52 @@ async function main() {
         { branchId: branchMap["NASR_CITY"], orderType: "DELIVERY", customerName: "سلمى خالد", rating: 5, foodRating: 5, serviceRating: 5, comment: "الأوردر وصل سخن في 30 دقيقة والطواجن مليانة جمبري." },
         { branchId: branchMap["SHERATON"], orderType: "DINE_IN", customerName: "أحمد شريف", rating: 5, foodRating: 5, serviceRating: 4, comment: "أحلى ملوخية بالجمبري وصينية شرمب زون في مصر بجد." },
       ],
+    });
+  }
+
+  // 8. Verified Delivery Customers (CRM Base)
+  const demoPwdHash = crypto.createHash("sha256").update("sz_salt_123456").digest("hex");
+  const customersSeed = [
+    {
+      name: "أحمد محمود الشناوي",
+      phone: "01099112233",
+      email: "ahmed.shenawy@shrimpzone.demo",
+      passwordHash: demoPwdHash,
+      defaultAddress: "التجمع الخامس - كمبوند قطامية هايتس - فيلا 18",
+      defaultBranchId: branchMap["TAGAMO5"],
+      isVerified: true,
+      verifyChannel: "EMAIL",
+      notes: "عميل VIP دائم — يفضل صوص الدايناميت إكسترا",
+    },
+    {
+      name: "سلمى خالد عبد الرحمن",
+      phone: "01122334455",
+      email: "salma.khaled@shrimpzone.demo",
+      passwordHash: demoPwdHash,
+      defaultAddress: "مدينة نصر - 42 شارع مكرم عبيد - الدور الخامس",
+      defaultBranchId: branchMap["NASR_CITY"],
+      isVerified: true,
+      verifyChannel: "PHONE_OTP",
+      notes: "عميل دليفري أسبوعي",
+    },
+    {
+      name: "مريم وائل حسان",
+      phone: "01288776655",
+      email: "mariam.wael@shrimpzone.demo",
+      passwordHash: demoPwdHash,
+      defaultAddress: "شيراتون المطار - مربع 1158 - شقة 4",
+      defaultBranchId: branchMap["SHERATON"],
+      isVerified: true,
+      verifyChannel: "EMAIL",
+      notes: null,
+    },
+  ];
+
+  for (const c of customersSeed) {
+    await prisma.customer.upsert({
+      where: { phone: c.phone },
+      update: { isVerified: true, verifyChannel: c.verifyChannel, defaultAddress: c.defaultAddress, defaultBranchId: c.defaultBranchId },
+      create: c,
     });
   }
 

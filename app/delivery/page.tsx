@@ -13,6 +13,13 @@ import {
   ArrowRight,
   Search,
   Star,
+  UserCheck,
+  ShieldCheck,
+  Mail,
+  Phone,
+  LogOut,
+  KeyRound,
+  Lock,
 } from "lucide-react";
 import OrcaSignature from "@/components/OrcaSignature";
 import { MENU_CATEGORIES } from "@/lib/categories";
@@ -27,9 +34,29 @@ function DeliveryInner() {
   const [catFilter, setCatFilter] = useState("ALL");
   const [cart, setCart] = useState<Array<{ item: any; qty: number }>>([]);
 
-  // Customer info
-  const [customerName, setCustomerName] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
+  // Verified Customer Auth State
+  const [customer, setCustomer] = useState<any>(null);
+  const [authMode, setAuthMode] = useState<"LOGIN" | "REGISTER" | "OTP">("REGISTER");
+  const [authMsg, setAuthMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [authBusy, setAuthBusy] = useState(false);
+
+  // Register / Login Inputs
+  const [regName, setRegName] = useState("");
+  const [regPhone, setRegPhone] = useState("");
+  const [regEmail, setRegEmail] = useState("");
+  const [regPassword, setRegPassword] = useState("");
+  const [regAddress, setRegAddress] = useState("");
+  const [verifyChannel, setVerifyChannel] = useState<"EMAIL" | "PHONE_OTP">("EMAIL");
+
+  const [loginIdentifier, setLoginIdentifier] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+
+  // OTP Step
+  const [otpPhone, setOtpPhone] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [fallbackOtpHint, setFallbackOtpHint] = useState<string | null>(null);
+
+  // Checkout fields (auto-filled when logged in)
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [deliveryNotes, setDeliveryNotes] = useState("");
   const [trackedOrder, setTrackedOrder] = useState<any>(null);
@@ -49,7 +76,7 @@ function DeliveryInner() {
           const list = d.branches || [];
           setBranches(list);
           const m = list.find((b: any) => b.code === initialBranch) || list[0];
-          if (m) setBranchId(m.id);
+          if (m) setBranchId((prev) => prev || m.id);
         }
       });
 
@@ -58,6 +85,23 @@ function DeliveryInner() {
       .then((d) => d.success && setMenuItems(d.items || []));
 
     try {
+      const savedCust = localStorage.getItem("sz_customer");
+      if (savedCust) {
+        const parsed = JSON.parse(savedCust);
+        setCustomer(parsed);
+        if (parsed.defaultAddress) setDeliveryAddress(parsed.defaultAddress);
+        if (parsed.defaultBranchId) setBranchId(parsed.defaultBranchId);
+        // Refresh customer profile & orders silently
+        fetch(`/api/customers/auth?id=${parsed.id}`)
+          .then((r) => r.json())
+          .then((d) => {
+            if (d.success && d.customer) {
+              setCustomer(d.customer);
+              localStorage.setItem("sz_customer", JSON.stringify(d.customer));
+            }
+          })
+          .catch(() => {});
+      }
       const savedOrderNum = localStorage.getItem("sz_last_delivery_order");
       if (savedOrderNum) refreshTracked(savedOrderNum);
     } catch {}
@@ -83,8 +127,108 @@ function DeliveryInner() {
   const subtotal = cart.reduce((s, c) => s + c.item.price * c.qty, 0);
   const deliveryFee = activeBranch?.deliveryFee || 35;
 
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthBusy(true);
+    setAuthMsg(null);
+    setFallbackOtpHint(null);
+    try {
+      const res = await fetch("/api/customers/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "REGISTER",
+          name: regName,
+          phone: regPhone,
+          email: regEmail,
+          password: regPassword,
+          defaultAddress: regAddress,
+          defaultBranchId: branchId,
+          verifyChannel,
+        }),
+      });
+      const d = await res.json();
+      if (d.success && d.requiresOtp) {
+        setOtpPhone(d.phone);
+        setFallbackOtpHint(d.fallbackOtp || null);
+        setAuthMode("OTP");
+        setAuthMsg({ type: "ok", text: d.message });
+      } else {
+        setAuthMsg({ type: "err", text: d.error || "تعذر التسجيل" });
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthBusy(true);
+    setAuthMsg(null);
+    try {
+      const res = await fetch("/api/customers/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "VERIFY_OTP", phone: otpPhone, otpCode }),
+      });
+      const d = await res.json();
+      if (d.success && d.customer) {
+        setCustomer(d.customer);
+        localStorage.setItem("sz_customer", JSON.stringify(d.customer));
+        if (d.customer.defaultAddress) setDeliveryAddress(d.customer.defaultAddress);
+        setAuthMsg({ type: "ok", text: d.message });
+        setFallbackOtpHint(null);
+      } else {
+        setAuthMsg({ type: "err", text: d.error || "كود التحقق غير صحيح" });
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthBusy(true);
+    setAuthMsg(null);
+    setFallbackOtpHint(null);
+    try {
+      const res = await fetch("/api/customers/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "LOGIN", identifier: loginIdentifier, password: loginPassword }),
+      });
+      const d = await res.json();
+      if (d.success && d.requiresOtp) {
+        setOtpPhone(d.phone);
+        setFallbackOtpHint(d.fallbackOtp || null);
+        setAuthMode("OTP");
+        setAuthMsg({ type: "ok", text: d.message });
+      } else if (d.success && d.customer) {
+        setCustomer(d.customer);
+        localStorage.setItem("sz_customer", JSON.stringify(d.customer));
+        if (d.customer.defaultAddress) setDeliveryAddress(d.customer.defaultAddress);
+        if (d.customer.defaultBranchId) setBranchId(d.customer.defaultBranchId);
+        setAuthMsg(null);
+      } else {
+        setAuthMsg({ type: "err", text: d.error || "تعذر تسجيل الدخول" });
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const logoutCustomer = () => {
+    localStorage.removeItem("sz_customer");
+    setCustomer(null);
+    setAuthMsg(null);
+  };
+
   const submitDeliveryOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!customer || !customer.isVerified) {
+      document.getElementById("customer-auth-box")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
     if (!branchId || cart.length === 0) return;
     setSubmitting(true);
     try {
@@ -94,8 +238,9 @@ function DeliveryInner() {
         body: JSON.stringify({
           branchId,
           orderType: "DELIVERY",
-          customerName,
-          customerPhone,
+          customerId: customer.id,
+          customerName: customer.name,
+          customerPhone: customer.phone,
           deliveryAddress,
           deliveryNotes,
           items: cart.map((c) => ({ menuItemId: c.item.id, quantity: c.qty })),
@@ -132,7 +277,7 @@ function DeliveryInner() {
             <img src="/shrimp-logo.jpg" alt="Shrimp Zone" className="w-10 h-10 rounded-xl border border-slate-200" />
             <div>
               <h1 className="text-sm font-black text-slate-900">دليفري شرمب زون السريع والتتبع اللحظي</h1>
-              <p className="text-[11px] text-slate-500">اختر فرعك الأقرب وسجل بياناتك لمتابعة طلبك لحظة بلحظة</p>
+              <p className="text-[11px] text-slate-500">حساب موثق (OTP / إيميل) لحماية الطلبات وتجربة توصيل احترافية</p>
             </div>
           </div>
 
@@ -160,6 +305,239 @@ function DeliveryInner() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+        {/* Verified Customer Identity Portal (Gate + Profile) */}
+        <section id="customer-auth-box" className="bg-white border-2 border-slate-200 rounded-3xl p-5 shadow-xs">
+          {customer && customer.isVerified ? (
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <UserCheck size={24} />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-black text-base text-slate-900">أهلاً يا {customer.name}</span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">
+                      <ShieldCheck size={12} /> عميل موثق
+                    </span>
+                  </div>
+                  <div className="text-xs text-slate-600 flex flex-wrap gap-3 mt-0.5">
+                    <span className="font-mono font-bold"><Phone size={11} className="inline ml-1" />{customer.phone}</span>
+                    {customer.email && <span className="font-mono"><Mail size={11} className="inline ml-1" />{customer.email}</span>}
+                    {customer.orders?.length > 0 && (
+                      <span className="text-sky-700 font-black">طلباتك السابقة: {customer.orders.length}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {customer.orders?.[0] && (
+                  <button
+                    type="button"
+                    onClick={() => setTrackedOrder(customer.orders[0])}
+                    className="px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-black cursor-pointer"
+                  >
+                    تتبع آخر طلب ({customer.orders[0].orderNumber})
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={logoutCustomer}
+                  className="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-black inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <LogOut size={13} /> تسجيل الخروج
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200 text-[11px] font-black">
+                    <ShieldCheck size={13} /> بوابة عملاء الدليفري الموثقة
+                  </span>
+                  <h2 className="text-base sm:text-lg font-black text-slate-900 mt-1">
+                    سجل حسابك وفعّله بـ OTP أو الإيميل قبل إرسال طلب الدليفري
+                  </h2>
+                </div>
+
+                <div className="flex gap-1.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => { setAuthMode("REGISTER"); setAuthMsg(null); }}
+                    className={`px-3.5 py-2 rounded-xl font-black cursor-pointer ${
+                      authMode === "REGISTER" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"
+                    }`}
+                  >
+                    إنشاء حساب جديد
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setAuthMode("LOGIN"); setAuthMsg(null); }}
+                    className={`px-3.5 py-2 rounded-xl font-black cursor-pointer ${
+                      authMode === "LOGIN" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"
+                    }`}
+                  >
+                    لدي حساب بالفعل
+                  </button>
+                </div>
+              </div>
+
+              {authMsg && (
+                <div
+                  className={`p-3 rounded-2xl text-xs font-bold border ${
+                    authMsg.type === "ok"
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                      : "bg-rose-50 border-rose-200 text-rose-700"
+                  }`}
+                >
+                  {authMsg.text}
+                </div>
+              )}
+
+              {authMode === "REGISTER" && (
+                <form onSubmit={handleRegister} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                  <input
+                    required
+                    placeholder="الاسم ثلاثي *"
+                    value={regName}
+                    onChange={(e) => setRegName(e.target.value)}
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold"
+                  />
+                  <input
+                    required
+                    dir="ltr"
+                    placeholder="رقم الموبايل * (01xxxxxxxxx)"
+                    value={regPhone}
+                    onChange={(e) => setRegPhone(e.target.value)}
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-right font-bold"
+                  />
+                  <input
+                    type="email"
+                    required={verifyChannel === "EMAIL"}
+                    dir="ltr"
+                    placeholder="البريد الإلكتروني (لإرسال كود التفعيل)"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-right font-bold"
+                  />
+                  <input
+                    type="password"
+                    required
+                    placeholder="كلمة مرور لحسابك *"
+                    value={regPassword}
+                    onChange={(e) => setRegPassword(e.target.value)}
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold"
+                  />
+                  <input
+                    placeholder="عنوان التوصيل الأساسي (اختياري)"
+                    value={regAddress}
+                    onChange={(e) => setRegAddress(e.target.value)}
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold"
+                  />
+
+                  <div className="flex gap-1.5 items-center">
+                    <select
+                      value={verifyChannel}
+                      onChange={(e) => setVerifyChannel(e.target.value as any)}
+                      className="px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-300 font-black flex-1"
+                    >
+                      <option value="EMAIL">📧 تفعيل عبر الإيميل</option>
+                      <option value="PHONE_OTP">📱 تفعيل عبر الهاتف (OTP)</option>
+                    </select>
+                    <button
+                      type="submit"
+                      disabled={authBusy}
+                      className="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-black cursor-pointer disabled:opacity-50"
+                    >
+                      {authBusy ? "جاري الإرسال..." : "إرسال الكود"}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {authMode === "OTP" && (
+                <form onSubmit={handleVerifyOtp} className="space-y-3 bg-orange-50/70 border border-orange-200 rounded-2xl p-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="font-black text-slate-900 flex items-center gap-1.5">
+                      <KeyRound size={15} className="text-orange-600" />
+                      <span>أدخل رمز التفعيل المكون من 6 أرقام للحساب ({otpPhone})</span>
+                    </div>
+                    {fallbackOtpHint && (
+                      <div className="px-3 py-1 rounded-xl bg-white border border-orange-300 font-mono font-black text-orange-700">
+                        رمز التحقق الفوري: <span className="text-base">{fallbackOtpHint}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      required
+                      dir="ltr"
+                      maxLength={6}
+                      placeholder="______"
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value)}
+                      className="px-4 py-2.5 rounded-xl bg-white border-2 border-orange-300 font-mono text-center text-base font-black tracking-widest w-44"
+                    />
+                    <button
+                      type="submit"
+                      disabled={authBusy}
+                      className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black cursor-pointer"
+                    >
+                      تأكيد وتفعيل الحساب ✅
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const r = await fetch("/api/customers/auth", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ action: "RESEND_OTP", phone: otpPhone }),
+                        });
+                        const d = await r.json();
+                        if (d.fallbackOtp) setFallbackOtpHint(d.fallbackOtp);
+                        setAuthMsg({ type: d.success ? "ok" : "err", text: d.message || d.error });
+                      }}
+                      className="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold cursor-pointer"
+                    >
+                      إعادة إرسال الكود
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {authMode === "LOGIN" && (
+                <form onSubmit={handleLogin} className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <input
+                    required
+                    dir="ltr"
+                    placeholder="رقم الموبايل أو الإيميل *"
+                    value={loginIdentifier}
+                    onChange={(e) => setLoginIdentifier(e.target.value)}
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-right font-bold"
+                  />
+                  <input
+                    type="password"
+                    required
+                    placeholder="كلمة المرور *"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold"
+                  />
+                  <button
+                    type="submit"
+                    disabled={authBusy}
+                    className="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black cursor-pointer"
+                  >
+                    {authBusy ? "جاري التحقق..." : "تسجيل الدخول"}
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+        </section>
+
         {/* Live Delivery Tracking Card */}
         {trackedOrder && (
           <div className="bg-white border-2 border-sky-300 rounded-3xl p-6 shadow-md space-y-4">
@@ -225,7 +603,7 @@ function DeliveryInner() {
                         orderId: trackedOrder.id,
                         orderNumber: trackedOrder.orderNumber,
                         orderType: "DELIVERY",
-                        customerName: trackedOrder.customerName || "عميل دليفري",
+                        customerName: trackedOrder.customerName || customer?.name || "عميل دليفري",
                         rating: revRating,
                         comment: revComment,
                       }),
@@ -259,34 +637,37 @@ function DeliveryInner() {
               ))}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {menuItems
-              .filter((m) => (catFilter === "ALL" ? true : m.category === catFilter))
-              .map((item) => (
-              <div key={item.id} className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xs flex flex-col justify-between">
-                <div className="h-36 bg-slate-100 relative">
-                  <img src={item.imageUrl || "/images/menu/bucket.jpg"} alt={item.nameAr} className="w-full h-full object-cover" />
-                  <span className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-lg bg-slate-900/85 text-white text-xs font-black">
-                    {item.price} ج.م
-                  </span>
-                </div>
-                <div className="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
-                  <div className="text-sm font-black text-slate-900">{item.nameAr}</div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setCart((p) => {
-                        const ex = p.find((x) => x.item.id === item.id);
-                        return ex ? p.map((x) => (x.item.id === item.id ? { ...x, qty: x.qty + 1 } : x)) : [...p, { item, qty: 1 }];
-                      })
-                    }
-                    className="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black flex items-center justify-center gap-1 cursor-pointer"
-                  >
-                    <Plus size={14} />
-                    <span>إضافة لأوردر الدليفري</span>
-                  </button>
-                </div>
-              </div>
-            ))}
+              {menuItems
+                .filter((m) => (catFilter === "ALL" ? true : m.category === catFilter))
+                .map((item) => (
+                  <div key={item.id} className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xs flex flex-col justify-between">
+                    <div className="h-44 bg-slate-100 relative">
+                      <img src={item.imageUrl || "/images/menu/sz-tr08.jpg"} alt={item.nameAr} className="w-full h-full object-cover" />
+                      <span className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-lg bg-slate-900/85 text-white text-xs font-black">
+                        {item.price} ج.م
+                      </span>
+                    </div>
+                    <div className="p-4 space-y-2.5 flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="text-sm font-black text-slate-900">{item.nameAr}</div>
+                        {item.description && <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">{item.description}</p>}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCart((p) => {
+                            const ex = p.find((x) => x.item.id === item.id);
+                            return ex ? p.map((x) => (x.item.id === item.id ? { ...x, qty: x.qty + 1 } : x)) : [...p, { item, qty: 1 }];
+                          })
+                        }
+                        className="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <Plus size={14} />
+                        <span>إضافة لأوردر الدليفري</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
             </div>
           </div>
 
@@ -309,23 +690,19 @@ function DeliveryInner() {
               </select>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                required
-                placeholder="اسم العميل *"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 font-bold"
-              />
-              <input
-                required
-                dir="ltr"
-                placeholder="رقم الموبايل *"
-                value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-right font-bold"
-              />
-            </div>
+            {customer?.isVerified ? (
+              <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
+                <div className="font-black text-emerald-900 flex items-center gap-1.5">
+                  <CheckCircle2 size={14} /> بيانات الحساب الموثق:
+                </div>
+                <div className="text-slate-800 font-bold">{customer.name} • {customer.phone}</div>
+              </div>
+            ) : (
+              <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 font-bold flex items-center gap-2">
+                <Lock size={15} className="shrink-0" />
+                <span>الطلب متاح فقط بعد تسجيل وتفعيل حسابك بالأعلى لمنع الطلبات الوهمية.</span>
+              </div>
+            )}
 
             <input
               required
@@ -372,9 +749,15 @@ function DeliveryInner() {
             <button
               type="submit"
               disabled={submitting || cart.length === 0}
-              className="w-full py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-black text-sm cursor-pointer disabled:opacity-40"
+              className={`w-full py-3.5 rounded-2xl text-white font-black text-sm cursor-pointer disabled:opacity-40 ${
+                customer?.isVerified ? "bg-sky-600 hover:bg-sky-700" : "bg-orange-600 hover:bg-orange-700"
+              }`}
             >
-              {submitting ? "جاري إرسال طلبك..." : "تأكيد طلب الدليفري والبدء بالتتبع"}
+              {!customer?.isVerified
+                ? "سجل وفعّل حسابك بالأعلى أولاً 🔒"
+                : submitting
+                ? "جاري إرسال طلبك..."
+                : "تأكيد طلب الدليفري والبدء بالتتبع ✅"}
             </button>
           </form>
         </div>

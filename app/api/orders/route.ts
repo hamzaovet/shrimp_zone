@@ -88,6 +88,7 @@ export async function POST(req: Request) {
       branchId,
       orderType, // DINE_IN, TAKEAWAY, DELIVERY
       tableNumber,
+      customerId,
       customerName,
       customerPhone,
       deliveryAddress,
@@ -103,6 +104,24 @@ export async function POST(req: Request) {
 
     if (!branchId || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ success: false, error: "الفرع والأصناف المطلوبة بيانات إلزامية" }, { status: 400 });
+    }
+
+    // Online customer delivery requires a verified customer account
+    let verifiedCustomer: any = null;
+    if (orderType === "DELIVERY" && addedBy === "DELIVERY_QR") {
+      if (!customerId) {
+        return NextResponse.json(
+          { success: false, error: "يرجى تسجيل حسابك وتفعيله برمز التحقق (OTP / الإيميل) أولاً قبل تأكيد الدليفري" },
+          { status: 401 }
+        );
+      }
+      verifiedCustomer = await prisma.customer.findUnique({ where: { id: customerId } });
+      if (!verifiedCustomer || !verifiedCustomer.isVerified) {
+        return NextResponse.json(
+          { success: false, error: "حسابك غير مفعل بعد — يرجى إدخال رمز التفعيل المرسل إليك" },
+          { status: 403 }
+        );
+      }
     }
 
     const branch = await prisma.branch.findUnique({ where: { id: branchId } });
@@ -232,9 +251,10 @@ export async function POST(req: Request) {
         tableId: targetTable?.id || null,
         tableNumber: tableNumber ? String(tableNumber).trim() : null,
         waiterName: waiterName || null,
-        customerName: customerName || null,
-        customerPhone: customerPhone ? customerPhone.trim().replace(/\s+/g, "") : null,
-        deliveryAddress: deliveryAddress || null,
+        customerId: verifiedCustomer?.id || customerId || null,
+        customerName: verifiedCustomer?.name || customerName || null,
+        customerPhone: verifiedCustomer?.phone || (customerPhone ? customerPhone.trim().replace(/\s+/g, "") : null),
+        deliveryAddress: deliveryAddress || verifiedCustomer?.defaultAddress || null,
         deliveryNotes: deliveryNotes || null,
         status: "NEW_PENDING",
         paymentStatus: isPaid ? "PAID" : "PENDING",
@@ -249,6 +269,17 @@ export async function POST(req: Request) {
       },
       include: { items: true, branch: true },
     });
+
+    if (verifiedCustomer) {
+      await prisma.customer.update({
+        where: { id: verifiedCustomer.id },
+        data: {
+          lastOrderAt: new Date(),
+          ...(deliveryAddress ? { defaultAddress: deliveryAddress } : {}),
+          defaultBranchId: branchId,
+        },
+      });
+    }
 
     if (targetTable) {
       await prisma.diningTable.update({

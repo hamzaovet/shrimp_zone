@@ -22,9 +22,10 @@ import PwaInstallButton from "@/components/PwaInstallButton";
 import OrcaSignature from "@/components/OrcaSignature";
 import InventoryRecipesPanel from "@/components/admin/InventoryRecipesPanel";
 import HrPayrollFinancePanel from "@/components/admin/HrPayrollFinancePanel";
+import CustomersCrmPanel from "@/components/admin/CustomersCrmPanel";
 import { CATEGORY_LABEL_MAP } from "@/lib/categories";
 
-type AdminTab = "DASHBOARD" | "INVENTORY" | "HR" | "FINANCE" | "MENU_BRANCHES" | "STAFF";
+type AdminTab = "DASHBOARD" | "CUSTOMERS" | "INVENTORY" | "HR" | "FINANCE" | "MENU_BRANCHES" | "STAFF";
 
 export default function ShrimpAdminPage() {
   const [staffUser, setStaffUser] = useState<any>(null);
@@ -193,6 +194,7 @@ export default function ShrimpAdminPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex flex-wrap gap-1.5">
             {[
               { id: "DASHBOARD", label: "النظرة التنفيذية والفروع", icon: <LayoutDashboard size={14} /> },
+              { id: "CUSTOMERS", label: "قاعدة العملاء (CRM)", icon: <Users size={14} /> },
               { id: "INVENTORY", label: "المخازن والريسبي والنواقص", icon: <Package size={14} /> },
               { id: "HR", label: "العمالة والحضور والرواتب", icon: <Users size={14} /> },
               { id: "FINANCE", label: "المالية والشيفتات", icon: <Wallet size={14} /> },
@@ -255,6 +257,8 @@ export default function ShrimpAdminPage() {
               </div>
             </div>
           )}
+
+          {activeTab === "CUSTOMERS" && <CustomersCrmPanel />}
 
           {activeTab === "INVENTORY" && (
             <InventoryRecipesPanel branchId={effectiveBranchId} branches={branches} staffUser={staffUser} />
