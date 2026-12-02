@@ -8,13 +8,13 @@ import OrcaSignature from "@/components/OrcaSignature";
 import PwaInstallButton from "@/components/PwaInstallButton";
 
 export default function ShrimpQrCardPage() {
-  const [origin, setOrigin] = useState("https://shrimp-zone.vercel.app");
+  const [origin, setOrigin] = useState("https://shrimpzone.vercel.app");
   const [siteQr, setSiteQr] = useState("");
   const [dineInQr, setDineInQr] = useState("");
   const [deliveryQr, setDeliveryQr] = useState("");
 
   useEffect(() => {
-    const o = typeof window !== "undefined" ? window.location.origin : "https://shrimp-zone.vercel.app";
+    const o = typeof window !== "undefined" ? window.location.origin : "https://shrimpzone.vercel.app";
     setOrigin(o);
 
     Promise.all([

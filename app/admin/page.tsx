@@ -83,8 +83,9 @@ export default function ShrimpAdminPage() {
       <div className="min-h-screen bg-slate-50 flex flex-col justify-between p-4 sm:p-6" dir="rtl">
         <div className="max-w-md w-full mx-auto my-auto space-y-5">
           <div className="flex justify-between items-center">
-            <Link href="/" className="text-xs font-bold text-slate-600 inline-flex items-center gap-1">
-              <ArrowRight size={14} /> الرئيسية
+            <Link href="/" className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-black text-slate-700 inline-flex items-center gap-1.5 shadow-2xs transition">
+              <ArrowRight size={15} />
+              <span>العودة للموقع الرئيسي</span>
             </Link>
             <PwaInstallButton variant="compact" target="admin" />
           </div>
@@ -133,6 +134,14 @@ export default function ShrimpAdminPage() {
               <KeyRound size={15} className="absolute left-3 top-3 text-slate-400" />
             </div>
             <button type="submit" className="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-orange-600 text-white font-black text-sm cursor-pointer transition">دخول المنظومة</button>
+
+            <div className="flex flex-wrap justify-center gap-2 pt-2 border-t border-slate-100 text-[11px] font-bold text-slate-500">
+              <Link href="/pos" className="hover:text-orange-600">شاشة الكاشير</Link>
+              <span>•</span>
+              <Link href="/waiter" className="hover:text-orange-600">تابلت الويتر</Link>
+              <span>•</span>
+              <Link href="/kds" className="hover:text-orange-600">شاشة المطبخ KDS</Link>
+            </div>
           </form>
         </div>
         <OrcaSignature compact />

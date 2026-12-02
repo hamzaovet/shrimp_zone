@@ -13,8 +13,10 @@ import {
   LogOut,
   RefreshCw,
   Clock,
+  ArrowRight,
 } from "lucide-react";
 import OrcaSignature from "@/components/OrcaSignature";
+import PwaInstallButton from "@/components/PwaInstallButton";
 
 export default function BranchPosCashierPage() {
   const [staff, setStaff] = useState<any>(null);
@@ -108,38 +110,56 @@ export default function BranchPosCashierPage() {
 
   if (!staff) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4" dir="rtl">
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setErr("");
-            const r = await fetch("/api/auth/login", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ username: u, password: p, pin }),
-            });
-            const d = await r.json();
-            if (d.success) {
-              setStaff(d.user);
-              if (d.user.branchId) setBranchId(d.user.branchId);
-              localStorage.setItem("sz_staff", JSON.stringify(d.user));
-            } else setErr(d.error || "خطأ في البيانات");
-          }}
-          autoComplete="off"
-          className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-7 shadow-xl space-y-4"
-        >
-          <div className="text-center space-y-1">
-            <img src="/shrimp-logo.jpg" alt="" className="w-14 h-14 mx-auto rounded-2xl border border-slate-200" />
-            <h1 className="text-lg font-black text-slate-900">كاشير الفروع POS — شرمب زون</h1>
-            <p className="text-xs text-slate-500">يدعم عدة كاشيرات بالفرع مع ورديات مستقلة وتيك أواي وتقفيل شيكات</p>
+      <div className="min-h-screen bg-slate-50 flex flex-col justify-between p-4 sm:p-6" dir="rtl">
+        <div className="max-w-md w-full mx-auto my-auto space-y-4">
+          <div className="flex items-center justify-between">
+            <Link href="/" className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-black inline-flex items-center gap-1.5 shadow-2xs transition">
+              <ArrowRight size={15} />
+              <span>العودة للموقع الرئيسي</span>
+            </Link>
+            <PwaInstallButton variant="compact" target="pos" />
           </div>
-          {err && <div className="p-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">{err}</div>}
-          <input required autoComplete="off" readOnly onFocus={(e) => e.currentTarget.removeAttribute("readOnly")} placeholder="اسم المستخدم (مثل cashier1)" value={u} onChange={(e) => setU(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold" />
-          <input required type="password" autoComplete="new-password" readOnly onFocus={(e) => e.currentTarget.removeAttribute("readOnly")} placeholder="كلمة المرور" value={p} onChange={(e) => setP(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold" />
-          <input required type="password" inputMode="numeric" autoComplete="off" readOnly onFocus={(e) => e.currentTarget.removeAttribute("readOnly")} placeholder="PIN" value={pin} onChange={(e) => setPin(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono" />
-          <button type="submit" className="w-full py-3 rounded-xl bg-slate-900 text-white font-black text-xs cursor-pointer">فتح شاشة الكاشير</button>
-          <OrcaSignature compact />
-        </form>
+
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setErr("");
+              const r = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username: u, password: p, pin }),
+              });
+              const d = await r.json();
+              if (d.success) {
+                setStaff(d.user);
+                if (d.user.branchId) setBranchId(d.user.branchId);
+                localStorage.setItem("sz_staff", JSON.stringify(d.user));
+              } else setErr(d.error || "خطأ في البيانات");
+            }}
+            autoComplete="off"
+            className="bg-white border border-slate-200 rounded-3xl w-full p-7 shadow-xl space-y-4"
+          >
+            <div className="text-center space-y-1">
+              <img src="/shrimp-logo.jpg" alt="" className="w-14 h-14 mx-auto rounded-2xl border border-slate-200" />
+              <h1 className="text-lg font-black text-slate-900">كاشير الفروع POS — شرمب زون</h1>
+              <p className="text-xs text-slate-500">يدعم عدة كاشيرات بالفرع مع ورديات مستقلة وتيك أواي وتقفيل شيكات</p>
+            </div>
+            {err && <div className="p-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">{err}</div>}
+            <input required autoComplete="off" readOnly onFocus={(e) => e.currentTarget.removeAttribute("readOnly")} placeholder="اسم المستخدم (مثل cashier1)" value={u} onChange={(e) => setU(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold" />
+            <input required type="password" autoComplete="new-password" readOnly onFocus={(e) => e.currentTarget.removeAttribute("readOnly")} placeholder="كلمة المرور" value={p} onChange={(e) => setP(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold" />
+            <input required type="password" inputMode="numeric" autoComplete="off" readOnly onFocus={(e) => e.currentTarget.removeAttribute("readOnly")} placeholder="PIN" value={pin} onChange={(e) => setPin(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono" />
+            <button type="submit" className="w-full py-3 rounded-xl bg-slate-900 hover:bg-orange-600 text-white font-black text-xs cursor-pointer transition">فتح شاشة الكاشير</button>
+
+            <div className="flex flex-wrap justify-center gap-2 pt-2 border-t border-slate-100 text-[11px] font-bold text-slate-500">
+              <Link href="/admin" className="hover:text-orange-600">بوابة الإدارة</Link>
+              <span>•</span>
+              <Link href="/waiter" className="hover:text-orange-600">تابلت الويتر</Link>
+              <span>•</span>
+              <Link href="/kds" className="hover:text-orange-600">شاشة المطبخ KDS</Link>
+            </div>
+          </form>
+        </div>
+        <OrcaSignature compact />
       </div>
     );
   }

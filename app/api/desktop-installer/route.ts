@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const origin = req.nextUrl.origin || process.env.NEXT_PUBLIC_APP_URL || "https://shrimp-zone.vercel.app";
+  const origin = req.nextUrl.origin || process.env.NEXT_PUBLIC_APP_URL || "https://shrimpzone.vercel.app";
   const cleanOrigin = origin.replace(/\/+$/, "");
 
   const target = req.nextUrl.searchParams.get("target") || "admin";
