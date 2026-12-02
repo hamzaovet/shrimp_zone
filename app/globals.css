@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --shrimp-coral: #ea580c;
+  --ocean-blue: #0284c7;
+  --deep-navy: #0f172a;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: "Cairo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ea580c;
+}
+
+/* White Architectural Seafood Surfaces */
+.sz-card {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  box-shadow: 0 10px 32px -14px rgba(15, 23, 42, 0.08);
+}
+
+.sz-card-hover {
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.sz-card-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgba(234, 88, 12, 0.38);
+  box-shadow: 0 18px 42px -15px rgba(234, 88, 12, 0.16);
+}
+
+.sz-gradient-text {
+  background: linear-gradient(135deg, #0f172a 0%, #ea580c 52%, #0284c7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+}

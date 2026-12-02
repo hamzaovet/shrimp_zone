@@ -1,0 +1,369 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/client"
+}
+
+// ----------------------------------------------------
+// 1. MULTI-BRANCHES (الفروع المستقلة تحت إدارة واحدة)
+// ----------------------------------------------------
+model Branch {
+  id           String   @id @default(cuid())
+  code         String   @unique // TAGAMO5, SHERATON, NASR_CITY, MARINA5
+  nameAr       String
+  nameEn       String
+  address      String
+  phone        String
+  hoursText    String
+  deliveryFee  Float    @default(35)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  users        User[]
+  tables       DiningTable[]
+  stocks       BranchStock[]
+  movements    StockMovement[]
+  orders       Order[]
+  kdsTickets   KdsTicket[]
+  shifts       Shift[]
+  expenses     Expense[]
+  employees    Employee[]
+  attendances  AttendanceLog[]
+  adjustments  PayrollAdjustment[]
+  payrolls     PayrollRecord[]
+  reviews      Review[]
+}
+
+// ----------------------------------------------------
+// 2. STAFF USERS & RBAC (المالك، المدير العام، مدير فرع، محاسب، كاشير، ويتر، مطبخ)
+// ----------------------------------------------------
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  username     String   @unique
+  passwordHash String
+  pin          String   @default("157230")
+  role         String   // OWNER, GENERAL_MANAGER, BRANCH_MANAGER, ACCOUNTANT, CASHIER, WAITER, KDS
+  branchId     String?  // null = all branches (OWNER / GENERAL_MANAGER)
+  branch       Branch?  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  phone        String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
+
+// ----------------------------------------------------
+// 3. DINING TABLES PER BRANCH (ترابيزات الصالة والـ QR لكل فرع)
+// ----------------------------------------------------
+model DiningTable {
+  id            String   @id @default(cuid())
+  branchId      String
+  branch        Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  tableNumber   String   // "1", "2", ... "VIP-1"
+  zone          String   @default("الصالة الرئيسية")
+  capacity      Int      @default(4)
+  status        String   @default("AVAILABLE") // AVAILABLE, OCCUPIED, BILL_REQUESTED
+  activeOrderId String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  orders        Order[]
+
+  @@unique([branchId, tableNumber])
+}
+
+// ----------------------------------------------------
+// 4. UNIFIED MENU & PRICING ACROSS ALL BRANCHES (المنيو والأسعار الموحدة)
+// ----------------------------------------------------
+model MenuItem {
+  id          String       @id @default(cuid())
+  code        String       @unique
+  nameAr      String
+  nameEn      String?
+  category    String       // BUCKETS, TRAYS, TAGINES, SANDWICHES, PASTA_RICE, SOUPS_SALADS, DRINKS
+  price       Float
+  costPrice   Float        @default(0)
+  description String?
+  imageUrl    String?
+  prepStation String       @default("KITCHEN") // KITCHEN, FRY, GRILL, BAR
+  isPopular   Boolean      @default(false)
+  isAvailable Boolean      @default(true)
+  sortOrder   Int          @default(0)
+  createdAt   DateTime     @default(now())
+
+  recipes     RecipeItem[]
+  orderItems  OrderItem[]
+}
+
+// ----------------------------------------------------
+// 5. RAW MATERIALS & PER-BRANCH WAREHOUSE (الخامات ومخزن كل فرع + الريسبي)
+// ----------------------------------------------------
+model RawMaterial {
+  id          String          @id @default(cuid())
+  code        String          @unique
+  nameAr      String
+  unit        String          @default("KG") // KG, GRAM, LITER, PIECE
+  costPerUnit Float           @default(0)
+  createdAt   DateTime        @default(now())
+
+  stocks      BranchStock[]
+  recipes     RecipeItem[]
+  movements   StockMovement[]
+}
+
+model BranchStock {
+  id              String      @id @default(cuid())
+  branchId        String
+  branch          Branch      @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  rawMaterialId   String
+  rawMaterial     RawMaterial @relation(fields: [rawMaterialId], references: [id], onDelete: Cascade)
+  currentStock    Float       @default(0)
+  minStockAlert   Float       @default(10)
+  lastRestockedAt DateTime?
+  updatedAt       DateTime    @updatedAt
+
+  @@unique([branchId, rawMaterialId])
+}
+
+model RecipeItem {
+  id            String      @id @default(cuid())
+  menuItemId    String
+  menuItem      MenuItem    @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  rawMaterialId String
+  rawMaterial   RawMaterial @relation(fields: [rawMaterialId], references: [id], onDelete: Cascade)
+  qtyRequired   Float       // quantity in rawMaterial.unit per 1 sold menuItem
+
+  @@unique([menuItemId, rawMaterialId])
+}
+
+model StockMovement {
+  id            String      @id @default(cuid())
+  branchId      String
+  branch        Branch      @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  rawMaterialId String
+  rawMaterial   RawMaterial @relation(fields: [rawMaterialId], references: [id], onDelete: Cascade)
+  type          String      // INBOUND, CONSUMPTION, ADJUSTMENT, WASTE
+  quantity      Float       // positive for inbound, negative for consumption
+  unitCost      Float?
+  totalCost     Float?
+  supplierName  String?
+  invoiceNumber String?
+  orderNumber   String?
+  recordedBy    String?
+  notes         String?
+  createdAt     DateTime    @default(now())
+}
+
+// ----------------------------------------------------
+// 6. ORDERS, ITEMS & KDS KITCHEN DISPLAY (الصالة + التيك أواي + الدليفري)
+// ----------------------------------------------------
+model Order {
+  id                String      @id @default(cuid())
+  orderNumber       String      @unique
+  dailyTicketNo     Int         @default(1)
+  branchId          String
+  branch            Branch      @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  orderType         String      @default("DINE_IN") // DINE_IN, TAKEAWAY, DELIVERY
+
+  // Dine-in
+  tableId           String?
+  table             DiningTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  tableNumber       String?
+  waiterName        String?
+  billRequested     Boolean     @default(false)
+  billPaymentMethod String?
+
+  // Customer & Delivery
+  customerName      String?
+  customerPhone     String?
+  deliveryAddress   String?
+  deliveryNotes     String?
+  driverName        String?
+  driverPhone       String?
+
+  // Financials & Status
+  status            String      @default("NEW_PENDING") // NEW_PENDING, PREPARING, READY_TO_SERVE, OUT_FOR_DELIVERY, COMPLETED, CANCELLED
+  paymentStatus     String      @default("PENDING") // PENDING, PAID
+  paymentMethod     String      @default("CASH") // CASH, CARD, INSTAPAY, VODAFONE_CASH
+  subtotal          Float       @default(0)
+  deliveryFee       Float       @default(0)
+  serviceCharge     Float       @default(0)
+  discountAmount    Float       @default(0)
+  finalAmount       Float       @default(0)
+  cashierName       String?
+  notes             String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  settledAt         DateTime?
+
+  items             OrderItem[]
+  kdsTickets        KdsTicket[]
+  reviews           Review[]
+}
+
+model OrderItem {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  itemName   String
+  unitPrice  Float
+  quantity   Int
+  total      Float
+  notes      String?
+  addedBy    String?  // CUSTOMER_QR, WAITER, CASHIER
+  createdAt  DateTime @default(now())
+}
+
+model KdsTicket {
+  id          String    @id @default(cuid())
+  orderId     String
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  branchId    String
+  branch      Branch    @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  station     String    @default("KITCHEN")
+  itemsJson   String    // JSON array of { name, qty, notes }
+  status      String    @default("QUEUED") // QUEUED, IN_PREPARATION, DONE
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+}
+
+// ----------------------------------------------------
+// 7. SHIFTS & EXPENSES PER BRANCH (الشيفتات والخزينة والمصروفات)
+// ----------------------------------------------------
+model Shift {
+  id            String    @id @default(cuid())
+  branchId      String
+  branch        Branch    @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  cashierName   String
+  cashierUser   String
+  shiftName     String    @default("الوردية")
+  openingFloat  Float     @default(0)
+  cashTotal     Float     @default(0)
+  cardTotal     Float     @default(0)
+  walletTotal   Float     @default(0)
+  expensesTotal Float     @default(0)
+  expectedCash  Float     @default(0)
+  actualCash    Float     @default(0)
+  difference    Float     @default(0)
+  status        String    @default("OPEN") // OPEN, CLOSED
+  openedAt      DateTime  @default(now())
+  closedAt      DateTime?
+}
+
+model Expense {
+  id         String   @id @default(cuid())
+  branchId   String
+  branch     Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  title      String
+  category   String   @default("SUPPLIES") // RAW_MATERIALS, SUPPLIES, SALARY, MAINTENANCE, UTILITIES, OTHER
+  amount     Float
+  recordedBy String
+  notes      String?
+  createdAt  DateTime @default(now())
+}
+
+// ----------------------------------------------------
+// 8. HR, ATTENDANCE, INCENTIVES, DEDUCTIONS & PAYROLL (العمالة والرواتب)
+// ----------------------------------------------------
+model Employee {
+  id          String              @id @default(cuid())
+  branchId    String
+  branch      Branch              @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  empCode     String              @unique
+  name        String
+  phone       String?
+  jobTitle    String              // شيف بحري، ويتر، كاشير، مساعد مطبخ، طيار دليفري، نظافة
+  baseSalary  Float               @default(6000)
+  shiftType   String              @default("مسائي")
+  isActive    Boolean             @default(true)
+  createdAt   DateTime            @default(now())
+
+  attendances AttendanceLog[]
+  adjustments PayrollAdjustment[]
+  payrolls    PayrollRecord[]
+}
+
+model AttendanceLog {
+  id           String   @id @default(cuid())
+  employeeId   String
+  employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  branchId     String
+  branch       Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  dateKey      String   // YYYY-MM-DD
+  status       String   @default("PRESENT") // PRESENT, LATE, ABSENT, LEAVE
+  checkInTime  String?
+  checkOutTime String?
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  @@unique([employeeId, dateKey])
+}
+
+model PayrollAdjustment {
+  id         String   @id @default(cuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  branchId   String
+  branch     Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  monthKey   String   // YYYY-MM
+  type       String   // BONUS, DEDUCTION, ADVANCE
+  amount     Float
+  reason     String
+  recordedBy String
+  createdAt  DateTime @default(now())
+}
+
+model PayrollRecord {
+  id              String    @id @default(cuid())
+  employeeId      String
+  employee        Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  branchId        String
+  branch          Branch    @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  monthKey        String    // YYYY-MM
+  baseSalary      Float
+  totalBonuses    Float     @default(0)
+  totalDeductions Float     @default(0)
+  totalAdvances   Float     @default(0)
+  netPayable      Float
+  status          String    @default("DRAFT") // DRAFT, PAID
+  paidBy          String?
+  paidAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@unique([employeeId, monthKey])
+}
+
+// ----------------------------------------------------
+// 9. CUSTOMER REVIEWS & BRAND SETTINGS (تقييمات العملاء وإعدادات البراند)
+// ----------------------------------------------------
+model Review {
+  id            String   @id @default(cuid())
+  branchId      String
+  branch        Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  orderId       String?
+  order         Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  orderNumber   String?
+  orderType     String   @default("DINE_IN") // DINE_IN, DELIVERY, TAKEAWAY
+  customerName  String
+  customerPhone String?
+  rating        Int      @default(5)
+  foodRating    Int      @default(5)
+  serviceRating Int      @default(5)
+  comment       String?
+  createdAt     DateTime @default(now())
+}
+
+model BrandSettings {
+  id           String   @id @default("default")
+  brandNameAr  String   @default("شرمب زون")
+  brandNameEn  String   @default("Shrimp Zone")
+  hotline      String   @default("15911")
+  phone        String   @default("01008026075")
+  facebookUrl  String   @default("https://www.facebook.com/shrimpzone1/")
+  systemLocked Boolean  @default(false)
+  updatedAt    DateTime @updatedAt
+}

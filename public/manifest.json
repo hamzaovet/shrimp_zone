@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Shrimp Zone • شرمب زون",
+  "short_name": "Shrimp Zone",
+  "description": "المنظومة الذكية الشاملة لمطاعم شرمب زون للسي فود — صالة QR، تابلت ويتر، دليفري تتبع لحظي، تيك أواي، مطبخ KDS، مخازن وريسبي بالفروع، وشؤون عاملين",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#ffffff",
+  "theme_color": "#ea580c",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "طلب صالة (QR الترابيزة)", "short_name": "طلب صالة", "url": "/order", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "دليفري شرمب زون", "short_name": "دليفري", "url": "/delivery", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "كاشير POS الفروع", "short_name": "الكاشير", "url": "/pos", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "لوحة الإدارة والمايسترو", "short_name": "الإدارة", "url": "/admin", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}
